@@ -9,7 +9,6 @@
 \usepackage{xcolor}
 \usepackage{ragged2e}
 \usepackage{fontawesome5}
-\usepackage{fancyqr}
 \usepackage{enumitem}
 \usepackage[most]{tcolorbox}
 \usepackage[hidelinks]{hyperref}
@@ -23,19 +22,19 @@
 % Colours: moloch theme + semantic colours of the deck
 % --------------------------------------------------
 \definecolor{mDarkTeal}{HTML}{23373B}
-\definecolor{mLightBrown}{HTML}{EB811B}
+\definecolor{mLightBrown}{HTML}{AE5417}
 \definecolor{robotBlue}{HTML}{4C78A8}
 \definecolor{cheeseGold}{HTML}{C9A100}
 \definecolor{goalPink}{HTML}{D6409F}
 \definecolor{goalGreen}{HTML}{3E9B4F}
 \definecolor{beliefPurple}{HTML}{8E5BA8}
-\definecolor{tellerTeal}{HTML}{2A9D8F}
+\definecolor{tellerTeal}{HTML}{126E63}
 \definecolor{borgesRed}{HTML}{B5443A}
 
-\newcommand{\robot}[1]{\textcolor{robotBlue}{#1}}
-\newcommand{\cheese}[1]{\textcolor{cheeseGold!85!black}{#1}}
-\newcommand{\pink}[1]{\textcolor{goalPink}{#1}}
-\newcommand{\green}[1]{\textcolor{goalGreen}{#1}}
+\newcommand{\robot}[1]{\textcolor{robotBlue!85!black}{#1}}
+\newcommand{\cheese}[1]{\textcolor{cheeseGold!62!black}{#1}}
+\newcommand{\pink}[1]{\textcolor{goalPink!85!black}{#1}}
+\newcommand{\green}[1]{\textcolor{goalGreen!75!black}{#1}}
 \newcommand{\belief}[1]{\textcolor{beliefPurple}{#1}}
 \newcommand{\teller}[1]{\textcolor{tellerTeal}{#1}}
 \newcommand{\borges}[1]{\textcolor{borgesRed}{#1}}
@@ -47,9 +46,9 @@
 \tcbset{mbase/.style={
   enhanced, sharp corners, boxrule=0pt, frame hidden,
   colback=mDarkTeal!6, colbacktitle=mDarkTeal!14,
-  fonttitle=\bfseries\small, fontupper=\small\RaggedRight,
-  left=4pt, right=4pt, top=3pt, bottom=3pt,
-  toptitle=1.5pt, bottomtitle=1.5pt, before skip=0pt, after skip=3.5pt}}
+  fonttitle=\bfseries, fontupper=\normalsize\RaggedRight,
+  left=6pt, right=6pt, top=4pt, bottom=4pt,
+  toptitle=1.5pt, bottomtitle=1.5pt, before skip=0pt, after skip=6pt}}
 \newtcolorbox{mblock}[2][]{mbase, coltitle=mDarkTeal, title={#2}, #1}
 \newtcolorbox{malert}[2][]{mbase, coltitle=mLightBrown!75!black, title={#2}, #1}
 
@@ -60,123 +59,98 @@
 % ==================================================
 \begin{tcolorbox}[enhanced, sharp corners, boxrule=0pt, frame hidden,
   colback=mDarkTeal, coltext=white, left=8pt, right=8pt, top=6pt, bottom=6pt, after skip=1pt]
-\begin{minipage}[c]{0.82\linewidth}
 {\LARGE\bfseries Storytelling as Inverse Inverse Planning}\\[0.25em]
 {\small Chandra, Li, Tenenbaum \& Ragan-Kelley (2023), read with Borges, \emph{The Garden of Forking Paths} (1941)}\\[0.25em]
 {\footnotesize Aldo Costa, Jonas Ingenhaag \quad\textbullet\quad Master-Seminar: Theory of Mind, HHU \quad\textbullet\quad 21.01.2027}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.15\linewidth}
-\centering
-{\setlength{\fboxsep}{0.12cm}\colorbox{white}{\fancyqr[size=1.5cm, color=black, level=M]{https://github.com/Eyecatch3r/storytelling-inverse-inverse-planning-seminar}}}\\[0.1em]
-{\tiny Notes and slides}
-\end{minipage}
 \end{tcolorbox}
 {\color{mLightBrown}\rule{\linewidth}{1.2pt}}
 
 \vspace{0.4em}
-\begin{malert}{\faLightbulb\ In one sentence}
-A storyteller plans for the \belief{audience's beliefs} rather than the characters' goals. It picks actions so that what the audience infers, modelled as Bayesian theory of mind, follows a planned path.
+\begin{malert}{What makes an action tell a story?}
+A robot stands on the green tile and blocks a cheese. Does it want the tile for itself, or is it blocking on purpose? A storyteller can choose a different action to make one interpretation more convincing. Kukkonen (2014) calls this shaping of beliefs over time \textbf{probability design}. The paper turns the idea into a computer model.
 \end{malert}
 
-% ==================================================
-% Two columns
-% ==================================================
-\begin{minipage}[t]{0.49\linewidth}\vspace{0pt}
-
-\begin{mblock}{\faFilm\ Motivation}
-Viewers see agents with goals in simple moving shapes (Heider \& Simmel, 1944). Simulated rational agents reach their goals, but the result looks flat, with little suspense, surprise or irony. Kukkonen (2014): a story is a ``probability design'' of the reader's beliefs.
+\begin{minipage}[t]{.49\linewidth}\vspace{0pt}
+\begin{mblock}{Three questions about the same scene}
+\textbf{Planning}\quad Given a goal, what should the robot do?
+\par\medskip
+\textbf{Inverse planning}\quad What goal does a \belief{viewer infer} from the action?
+\par\medskip
+\textbf{Inverse inverse planning}\quad Given a \teller{target belief}, which scene should the storyteller show?
+\par\smallskip
+\note{Rational Speech Acts (Frank \& Goodman, 2012) describe speakers in the same way: they choose words for a listener's inference. A storyteller aims at a whole path of beliefs, not at one inference.}
 \end{mblock}
 
-\begin{mblock}{\faBrain\ Three levels}
-\begin{tabular}{@{}l@{\hspace{0.5em}}l@{}}
-\textbf{Planning} & goal $\rightarrow$ actions (act)\\
-\textbf{Inverse planning} & actions $\rightarrow$ \belief{guess of the goal} (ToM)\\
-\textbf{Inverse inverse} & \teller{target belief} $\rightarrow$ script (storytelling)\\
-\end{tabular}
-\end{mblock}
-
-\begin{mblock}{\faRobot\ Audience model (Ullman et al., 2009)}
-Grid world: a \robot{robot} that can push objects and a weak \cheese{cheese} (its moves succeed 60\% of the time), goal tiles \pink{pink} and \green{green}. The robot cares about the cheese's success positively (helps), negatively (hinders) or not at all (indifferent). The robot reasons about a cheese that reasons about the robot. A simulated observer uses Bayes' rule: after each move, it updates its \belief{guess} of both goals and of the robot's attitude. Goals that fit the moves of a roughly efficient agent gain belief.
-\end{mblock}
-
-\begin{mblock}{\faBullseye\ The storyteller's search}
-A script is a setting plus every move and its outcome, all chosen by the storyteller. Beam search keeps the best few partial scripts and extends them step by step. The score for ``helping'' is the area under the observer's belief curve ``the robot helps'': high early and high throughout. Goals and positions are left to the search, which finds a scene that \alert{shows} helping. Exact objectives: deck appendix.
-\end{mblock}
-
-\begin{mblock}{\faExclamationTriangle\ Limits and critique}
+\begin{mblock}{How the viewer interprets a move}
+The \robot{robot} can push the \cheese{cheese} and move a table. The cheese's moves succeed 60\% of the time.
+\par\smallskip
 \begin{itemize}
-  \item \textbf{Paper}: it scales badly and is too slow for real time. Emotion is left for future work.
-  \item \textbf{Evidence} (critique, not from the paper): the baseline is weak, and the devices are one-seed demos that no human rated. The method \emph{can} make readable scenes. It does not show that people plan this way.
-  \item \textbf{Borges} (interpretation): the Chief must already consider ``a killing can encode a name'', and he sees one lossy report instead of a full trajectory.
-  \item \textbf{Ethics} (extension, not from the paper): the same machinery can deceive.
+\item The cheese wants pink or green.
+\item The robot wants pink, green or neither.
+\item Five possible attitudes range from strongly hindering to strongly helping.
 \end{itemize}
+\par\smallskip
+Each move updates the odds of 30 explanations via Bayes' rule. For helping, sum the probabilities of the 12 with a positive attitude.
 \end{mblock}
 
-\begin{malert}{\faComments\ For discussion}
-\begin{enumerate}
-  \item What data would show that \emph{people} tell stories this way?
-  \item What target belief makes Yu Tsun's murder the best script?
-  \item Is the Chief a Bayesian inverse planner? With what prior?
-  \item Could an LLM be the audience model? How to test it?
-\end{enumerate}
-\end{malert}
+\begin{mblock}{How the storyteller chooses a script}
+The storyteller chooses where both characters start, how they move and which moves succeed.
+\par\medskip
+The score sums the model's estimates of how likely the robot is to be helping at each step. Early, consistent evidence scores higher.
+\par\medskip
+\textbf{Beam search} adds a step to each script, scores the results and keeps the best. For most clips the authors start from 500 random settings and keep one script per setting.
+\end{mblock}
 
+\begin{mblock}{What changes in the baseline?}
+The characters start in random positions and pursue their own goals. If the cheese is already on its tile, the robot may have no chance to help. A stronger test would match starting positions and possible outcomes across methods.
+\end{mblock}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.49\linewidth}\vspace{0pt}
-
-\begin{mblock}{\faFlask\ Results}
-\textbf{Exp.\ 1}: 98 participants, 120 animations, 15 per person. Indifference is easy because the characters rarely interact. Helping is hardest, since not every scene allows it.\\[0.3em]
-{\centering
-\begin{tikzpicture}[x=0.8cm, y=0.024cm, font=\footnotesize]
-  \foreach \v in {0,50,100} {
-    \draw[black!15] (0,\v) -- (7.4,\v);
-    \node[anchor=east, black!60] at (0,\v) {\v};
-  }
-  \draw[black!60] (0,0) -- (7.4,0);
-  \node[rotate=90, align=center] at (-1.25,50) {matching\\responses (\%)};
-  \foreach \x/\n/\i/\name in {0.4/6/73/helping, 2.9/29/63/hindering, 5.4/75/73/indifferent} {
-    \fill[black!35] (\x,0) rectangle ++(0.8,\n) node[above, pos=1, xshift=-0.33cm, black]{\n};
-    \fill[robotBlue] (\x+0.85,0) rectangle ++(0.8,\i) node[above, pos=1, xshift=-0.33cm, black]{\i};
-    \node[below] at (\x+0.82,0) {\name};
-  }
-  \node at (3.7,-34) {intended relation};
-  \fill[black!35] (0.4,122) rectangle ++(0.25,10); \node[anchor=west] at (0.7,127) {naïve};
-  \fill[robotBlue] (2.0,122) rectangle ++(0.25,10); \node[anchor=west] at (2.3,127) {inverse inverse};
-\end{tikzpicture}\par}
-\note{Mean of 20 animations per bar. Helping and hindering: $p<0.01$. Indifferent: n.s.}\\[0.2em]
-\textbf{Exp.\ 2} (``inverse inverse physics''): a hopping robot mimes pulling a heavy box. Controls: chance on same-weight pairs, 97\% on honest heavy vs.\ light. The mime is judged heavier than an honest light box (\textbf{95.7\%}) and than an honest \emph{heavy} box (\textbf{68.6\%}). \note{The text reports 35 participants, Fig.~4b says N = 70.}
+\begin{minipage}[t]{.49\linewidth}\vspace{0pt}
+\begin{mblock}{Experiment 1 \quad Did viewers see the intent?}
+98 people each watched 15 of 120 clips. They chose helping, hindering, indifferent or unclear after each clip.
+\par\medskip
+{\small\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.25}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr}
+\textbf{Intended} & \textbf{Baseline} & \textbf{Optimized} & \textbf{Change}\\\hline
+Helping & 6\% & \robot{\textbf{73\%}} & +67 pp\\
+Hindering & 29\% & \robot{\textbf{63\%}} & +34 pp\\
+Indifferent & 75\% & 73\% & $-2$ pp\\
+\end{tabular*}}
+\par\smallskip
+\note{Mean matching responses across 20 clips per condition. $p<0.01$ for helping and hindering, no significant difference for indifference.}
+\par\smallskip
+Clips differ a lot. In the helping baseline, 18 of 20 clips scored 0\%. Among the optimized helping clips, 3 of 20 did.
 \end{mblock}
 
-\begin{mblock}{\faRandom\ Storytelling devices as objectives}
-\begin{itemize}
-  \item \textbf{Plot twist}: belief ``helps'' in the first half, ``hinders'' in the second.
-  \item \textbf{Dramatic irony}: the audience knows the cheese's goal, but the robot does not and hinders it by mistake.
-  \item \textbf{Flashback}: fix a known final event, then search for a past that makes it look helpful.
-  \item \textbf{Narrative arc}: the robot's fortune rises, falls, rises. A penalty on sudden belief changes keeps the goals stable. The table can fall ``from the sky'', which no character expects (deus ex machina).
-  \item One seed per device, no human test.
-\end{itemize}
+\begin{mblock}{Experiment 2 \quad Can a light box look heavy?}
+A hopping robot pretends to struggle with a light box. Across 420 comparisons, 35 viewers judged which box looked heavier. They picked the mime's box in 95.7\% of comparisons with a light box and \textbf{68.6\%} against a box five times as heavy.
 \end{mblock}
 
-\begin{mblock}{\faUserSecret\ \borges{The Garden of Forking Paths} (an interpretation)}
-Yu Tsun, a German spy in England, must tell his Chief in Berlin the name of a town. He kills a stranger named Albert. The newspapers report the murder, the Chief understands, and the town of Albert is bombed.
-\begin{itemize}
-  \item \textbf{Reading 1}: the murder is inverse inverse planning, with \teller{storyteller} Yu Tsun, \belief{audience} the Chief, observations = newspapers. The act is terrible in the world, but it is the only one that creates the belief. Compare the hopper's mime.
-  \item \textbf{Reading 2}: Borges shapes the reader's belief the same way: Yu Tsun calls himself Albert's friend, then shoots (twist).
-  \item \textbf{Reading 3}: Ts'ui Pen's novel takes \emph{every} branch. A storyteller keeps \emph{one} script and leaves the meaning for the audience to infer, as in ``show, don't tell''.
-\end{itemize}
+\begin{mblock}{How stories change an interpretation}
+\textbf{Twist}\quad The robot seems helpful until it pushes the cheese against a wall and traps it.
+\par\smallskip
+\textbf{Dramatic irony}\quad We know that the cheese wants green. The robot pushes it to pink, as if that were its goal.
+\par\smallskip
+\textbf{Flashback}\quad An earlier obstacle explains why moving away from a goal could help.
+\par\smallskip
+\note{The authors generated these scenes but reported no study of how viewers interpreted them.}
 \end{mblock}
 
-
+\begin{mblock}{\borges{Borges \quad The Garden of Forking Paths}}
+\textbf{Yu Tsun is a storyteller with one viewer.} He must get the name of a town to his Chief in Berlin, who sees only the newspapers. So he kills a man called Albert. He chooses the act for what one reader will infer from it, and he will hang for it.
+\par\smallskip
+\note{The model reweights 30 fixed explanations and cannot add a new one. Gelpí et al.\ (2025) let a language model propose explanations.}
+\end{mblock}
 \end{minipage}
 
+\par\medskip
+\begin{malert}{When did viewers change their minds?}
+In the paper's Fig.~2, the model is sure of the help after two time points, before it knows what the cheese wants. Experiment 1 collected one answer at the end of each clip. How could we test the predicted path without interrupting the story? Also open: the search grows fast with every character, goal and step.
+\end{malert}
 \vfill
-{\color{black!30}\rule{\linewidth}{0.4pt}}\\[0.1em]
-\note{\faLink\ Seminar: Bayesian ToM 03.12.\ \textbullet\ LLM planning 17.12.\ \textbullet\ \texttt{memo} 14.01.\ \textbullet\ false belief 29.10.\ \textbullet\ Clever Hans 05.11.\ \textbullet\ awareness 07.01.\ \textbullet\ epistemic logic 04.02.}\\[0.2em]
-{\scriptsize\color{black!70}
-Chandra, K., Li, T.-M., Tenenbaum, J.\,B., \& Ragan-Kelley, J. (2023). Storytelling as inverse inverse planning. \emph{Proc.\ CogSci} 45 (CC BY 4.0); code and videos: \url{https://people.csail.mit.edu/kach/a2i2p/}.
-Borges, J.\,L. (1941). El jardín de senderos que se bifurcan.
-Heider, F., \& Simmel, M. (1944). An experimental study of apparent behavior. \emph{Am.\ J.\ Psychol.} 57.
-Ullman, T.\ et al.\ (2009). Help or hinder. \emph{NeurIPS}.
-Kukkonen, K.\ (2014). Bayesian narrative. \emph{Anglia} 132.\par}
-
+{\color{black!30}\rule{\linewidth}{0.4pt}}\par
+\note{Chandra, Li, Tenenbaum \& Ragan-Kelley (2023). \emph{Storytelling as Inverse Inverse Planning}, CogSci, Figs.~3--4.
+\href{https://osf.io/gyh8a/?view_only=0558bbedab964ae49e552ec3263227cf}{\textbf{Videos}}, \href{https://github.com/kach/acting-as-inverse-inverse-planning}{\textbf{code}}.
+Borges (1941). \emph{The Garden of Forking Paths}, pp.~1--8.
+Related reading: Ullman et al.\ (2009), \emph{Help or Hinder}. Baker et al.\ (2011), \emph{Bayesian Theory of Mind}. Kukkonen (2014), \emph{Bayesian Narrative}. Frank \& Goodman (2012), \emph{Predicting Pragmatic Reasoning in Language Games}. Gelpí et al.\ (2025), \href{https://arxiv.org/abs/2507.03682}{arXiv:2507.03682}.}
 \end{document}

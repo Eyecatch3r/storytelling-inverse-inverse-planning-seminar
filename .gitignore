@@ -14,3 +14,5 @@ slides/*.vrb
 slides/anim/*.aux
 slides/anim/*.log
 slides/anim/*.dvi
+slides/video/
+slides/main-notes.pdf

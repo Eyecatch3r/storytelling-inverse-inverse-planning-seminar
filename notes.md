@@ -8,10 +8,11 @@ Planning: goal → actions. Inverse planning (Bayesian ToM): actions → goal. I
 - Inspired by Kukkonen (2014): a story is a "probability design", meaning a journey through the reader's changing beliefs.
 - Audience model: Ullman et al. (2009) inverse planner. Grid world, robot + "cheese" agent, MDP, softmax-rational policies, two levels of recursion.
 - Hypothesis H = ⟨G_cheese, G_robot, ρ_robot⟩. Posterior P(H | s → a) ∝ P(s → a | H) P(H).
-- Script σ = initial state + sequence of transitions. Objective example: f_help(σ) = Σ_t P(ρ_robot > 0 | σ_1:t). Optimized with beam search.
+- Script σ = initial state + sequence of transitions. Objective example: f_help(σ) = Σ_t P(ρ_robot > 0 | σ_1:t). Optimized with beam search: 500 random settings, beam width 1, width 100 for flashbacks (SIGGRAPH version, section 3).
 
 ## Results
 - Exp. 1 (N = 98, 120 animations): "helping" recognized 73% vs. 6% (naïve planning). "Hindering" 63% vs. 29%. "Indifferent" equal (73% vs. 75%).
+- Clips differ a lot (counted from Fig. 3). Helping baseline: 18 of 20 clips at 0%. Helping optimized: 3 of 20 at 0%. Hindering optimized: 5 of 20 below 25%.
 - Physics mime: differentiable simulator, SHAC actor-critic. Exp. 2 (N = 35): mime judged heavier than real light box 95.7%, heavier than real heavy box 68.6%.
 - Storytelling elements as objectives: plot twist, irony, flashback, narrative arc (Vonnegut shapes) with deus ex machina, stumbling.
 
@@ -33,7 +34,7 @@ Yu Tsun, a German spy in England, knows the name of the town with the new Britis
   - Audience = the Chief, who sees only newspaper reports (the observation channel, p. 1–2).
   - Target belief = "the target is the town called Albert".
   - Script σ = take the train, find the man, kill him, get arrested.
-- The action is very bad in the world (he kills a friend and is sentenced to hang). It is the best action for the belief it creates. This is the paper's claim that a storyteller "might choose a sub-optimal action" for a stronger effect on the audience.
+- The action is very bad in the world (he kills a friend and is sentenced to hang). Yu Tsun believes that it is his only remaining way to create the belief. This is the paper's claim that a storyteller "might choose a sub-optimal action" for a stronger effect on the audience.
 - The Chief "already solved" the puzzle (p. 8). That is a successful inverse planner: P(target = Albert | the reported murder) is high.
 - It is also the miming result in an extreme form: the act depicts something (a place name) that it is not.
 
@@ -70,19 +71,61 @@ The reader's belief about Yu Tsun's goal changes over the story. Each step maps 
 4. Plot twists need a wrong belief first. Is a good twist a script that *maximizes* the KL-divergence at one time step?
 
 ## Talk outline
-Talk length: about 40 minutes, 20 minutes per speaker. Main slides use words and pictures, not formulas. All formulas are in the appendix for Q&A.
+Talk length and format: not stated on the seminar page. The slot is 90 minutes. The deck has 39 numbered slides before the appendix.
 
-Proposed split: speaker 1 = Background + Methodology (19 content slides). Speaker 2 = Results + Garden + Discussion (15 content slides).
+Every part answers one question. The roadmap slide lists the questions, each divider repeats it, and the conclusion slide answers them.
 
-1. Background (8): Heider & Simmel; earlier story generators and the missing audience model; Kukkonen's probability design; planning (MDP, roughly rational); theory of mind as inverse planning (link to 03.12); earlier work on shaping inferences (RSA, legible motion, communicative actions); acting in vs. acting out; the three levels.
-2. Methodology (11): four ingredients; the grid-world kitchen; how the characters think (two levels); the audience model (30 hypotheses); the script; the objective (area under the belief curve); beam search; the naïve baseline; the hopper; inverse inverse physics; devices as target shapes; irony and deus ex machina machinery.
-3. Results (7): naïve vs. inverse inverse model output; hindering example; Exp. 1; Exp. 2; device demonstrations in two slides (one seed, no human test).
-4. The Garden of Forking Paths (4): plot, three readings.
-5. Discussion (3): evidence, limits, questions.
+Speaker 1 = opening and parts 1-3. Speaker 2 = parts 4-6. The times below come from the speaker notes. They are estimates. Nobody rehearsed them yet.
+
+| Part | Slides | Minutes |
+|---|---|---|
+| 0. Opening: vote on the blocking robot, two goals, changing beliefs, roadmap | 2-5 | 5 |
+| 1. Three kinds of planning, plus Rational Speech Acts | 6-11 | 8 |
+| 2. The viewer: kitchen, nested predictions, 30 explanations, update | 12-15 | 5.5 |
+| 3. The storyteller: script, score, search, baseline, two model predictions, hindering | 16-22 | 9 |
+| 4. The evidence: experiment 1, role of the setting, mime | 23-27 | 7 |
+| 5. Story devices and Borges: twist, irony, flashback, the story, the mapping | 28-35 | 11.5 |
+| 6. Assessment: shown and open, timing of recognition, conclusion, discussion | 36-39 | 4 + discussion |
+
+The full deck needs about 50 minutes without discussion.
+
+### Cut plan
+Each step includes the cuts of the step before.
+
+| Target | Skip these slides | Result |
+|---|---|---|
+| 40 min | 9, 10, 13, 16, 18, 19, 29, 36 | about 41 min |
+| 30 min | also 3, 4, 14, 17, 25, 26, 27, 28 | about 31 min |
+| 20 min | also 6, 11, 15, 20, 32, 33, 35 | about 21 min |
+
+- Never cut 2, 22, 24, 34 and 37: the vote, its answer, the main result, the Borges link and the main criticism.
+- For the 20-minute version, tell the murder and the newspaper report in two sentences before slide 34.
+
+### Clips
+Run `python get-clips.py` in `slides/` once on the presentation computer. Then click a figure or "Play clip". The clips have no sound. If a clip does not open, the frames on the slide tell the same scene.
+
+### Likely questions
+- **Why is hindering ahead at first on slide 20?** The paper does not explain it. Our guess: before the robot reaches green, its walk still fits a hindering robot.
+- **Why does the time axis go to 30 or 60 if T = 15?** The released code plots one point per character move, so two per turn. The number of turns differs between figures. The paper does not explain it.
+- **Which parameters did they use?** β = 2, discount 0.99, move cost 1, stay cost 0.1, goal reward 1. From the SIGGRAPH version and the code.
+- **Why does the code have more than 30 hypotheses?** The SIGGRAPH version adds hypotheses for characters that act at random. Its score also rewards scripts in which both characters look rational (section 3.2). The CogSci paper leaves this out.
+- **Does the storyteller cheat with lucky outcomes?** Partly. It chooses the outcomes, but an extra term keeps the success rate of the cheese near 60%.
+- **Is the binomial test valid?** Each person rated 15 clips, so the answers are not independent. The paper does not report a model with random effects.
+- **What does N = 70 mean in Fig. 4b?** 35 people times 12 pairs = 420 answers, and 420 / 6 bars = 70. This is our calculation.
+- **Is this not simply manipulation?** The same method works for both. The paper cites work on legible and on deceptive motion.
+- **What is the difference from Rational Speech Acts?** A speaker aims at one inference. A storyteller aims at a path of beliefs over time.
+
+### Toy grid numbers (part 1)
+8x5 grid, start (0,2), green (7,3), pink (7,1). Step cost 1, softmax beta = 1, uniform prior over the two goals. Our own calculation, not from the paper.
+- Late turn (six right, up, right): belief in green stays at 50% through step 6, then 88%, 92%.
+- Early turn (up, seven right): 88% after step 1, 99% after step 8.
 
 ## Open tasks
 - [ ] Ask organizer for talk length and format.
-- [ ] Watch videos at the OSF / project link.
+- [ ] Watch all clips in `slides/video/`. The text on the slides comes from the papers and from sampled frames.
 - [x] Re-read Borges and map it to the paper.
-- [ ] Pick 2–3 short passages for slides.
+- [x] Pick 2–3 short passages for slides (31, 32).
 - [ ] Refine the discussion questions.
+- [ ] Rehearse with a clock and correct the time table.
+- [ ] Find the translator of the Borges PDF. The PDF names none.
+- [ ] After 14 January: check that the `memo` session covered nested reasoning (source line on slide 13).

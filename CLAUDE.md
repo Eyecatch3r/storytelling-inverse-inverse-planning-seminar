@@ -10,7 +10,7 @@
 - Talk length and grading: not stated on the page. Ask the organizer.
 
 ## Readings (in `papers/`)
-1. Chandra, Li, Tenenbaum, Ragan-Kelley (2023). *Storytelling as Inverse Inverse Planning.* CogSci version of SIGGRAPH 2023 work. Code and videos: https://people.csail.mit.edu/kach/a2i2p/
+1. Chandra, Li, Tenenbaum, Ragan-Kelley (2023). *Storytelling as Inverse Inverse Planning.* CogSci version of SIGGRAPH 2023 work. Code: https://github.com/kach/acting-as-inverse-inverse-planning. Videos: https://osf.io/gyh8a/?view_only=0558bbedab964ae49e552ec3263227cf
 2. Borges (1941). *The Garden of Forking Paths.* Companion literary text for the session.
 
 ## Neighbouring sessions (for links in the talk)
@@ -21,5 +21,6 @@
 ## Layout
 - `papers/` — source PDFs. Do not edit. Git-ignored (copyright): keep them local only.
 - `notes.md` — reading notes and talk outline.
-- `slides/anim/` — hindering example as step data (`hinder-story.tex`). The deck shows it as beamer overlays. `hinder-anim.tex` builds browser SVGs with svg-animate (build commands in its header).
-- `slides/` — the deck (`main.tex`), the one-page handout (`summary.tex`), cropped paper figures in `assets/` (paper is CC BY 4.0).
+- `slides/` — the deck (`main.tex`), the presenter version with speaker notes (`main-notes.tex`), the one-page handout (`summary.tex`), paper figures in `assets/` (`fig*` = CogSci paper, `siggraph_*` = SIGGRAPH version, both CC BY 4.0).
+- `slides/get-clips.py` — downloads the authors' videos and cuts the clips into `slides/video/` (git-ignored). The deck links to them.
+- `slides/anim/` — older drawn hindering example. The deck no longer uses it.
