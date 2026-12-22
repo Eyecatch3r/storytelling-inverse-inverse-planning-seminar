@@ -22,5 +22,6 @@
 - `papers/` — source PDFs. Do not edit. Git-ignored (copyright): keep them local only.
 - `notes.md` — reading notes and talk outline.
 - `slides/` — the deck (`main.tex`), the presenter version with speaker notes (`main-notes.tex`), the one-page handout (`summary.tex`), paper figures in `assets/` (`fig*` = CogSci paper, `siggraph_*` = SIGGRAPH version, both CC BY 4.0).
-- `slides/get-clips.py` — downloads the authors' videos and cuts the clips into `slides/video/` (git-ignored). The deck links to them.
+- `slides/get-clips.py` — downloads the authors' videos and cuts the clips into `slides/video/` (git-ignored). Each important clip has its own scene slide (`\clip{name}{still}` in `main.tex`), and the next slide explains it.
+- `slides/build-pptx.py` — converts `main.pdf` into `main.pptx` (native text and shapes, embedded videos, speaker notes from `main.tex`). `main.pptx` is git-ignored because it contains the videos. A new run overwrites edits made in PowerPoint.
 - `slides/anim/` — older drawn hindering example. The deck no longer uses it.

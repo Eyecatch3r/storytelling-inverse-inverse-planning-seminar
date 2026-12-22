@@ -66,11 +66,15 @@
 \newcommand{\slideendspace}{\vspace{0.3em}}
 
 % Frames from the SIGGRAPH version of the paper, without the empty margin around the kitchen.
-\newcommand{\kitchen}[2][]{\includegraphics[viewport=24bp 80bp 776bp 484bp,clip,#1]{#2}}
+\newcommand{\kitchen}[2][]{\includegraphics[viewport=24bp 80bp 776bp 500bp,clip,#1]{#2}}
 
 % Click an image or "Play clip" to open the local video. Run get-clips.py once to create video/.
+% build-pptx.py replaces a still in \clip with the embedded video at the same height.
 \newcommand{\clip}[2]{\href{run:video/#1.mp4}{#2}}
 \newcommand{\playclip}[2][Play clip]{\href{run:video/#2.mp4}{\textcolor{tellerTeal}{\faPlayCircle\ #1}}}
+
+% One large still for a scene slide: \scenestill{clip}{asset}
+\newcommand{\scenestill}[2]{\clip{#1}{\kitchen[height=.66\textheight]{#2}}}
 
 % Speaker notes: build main-notes.tex.
 \ifdefined\shownotes\setbeameroption{show notes on second screen=right}\fi
@@ -104,9 +108,10 @@
   \end{tikzpicture}}
 \AtBeginSection[]{% part 1 follows the roadmap frame directly, so it gets no divider
   \ifnum\value{section}>1
-  \begin{frame}[noframenumbering]{Part \thesection: \insertsection}
+  \begin{frame}{Part \thesection: \insertsection}
   \centering\roadmap{\value{section}}
   \end{frame}\fi}
+\setbeamertemplate{bibliography item}{}
 \setbeamertemplate{frame footer}{\ifnum\value{section}>0 \thesection\enspace\insertsection\fi}
 
 % Toy grid shared by the three planning slides (start, green, pink).
@@ -139,12 +144,12 @@
 \begin{frame}{What is the robot trying to do?}
 \centering
 The \cheese{yellow cheese} wants the green tile. Watch the \robot{blue robot}.
-\par\medskip
-\foreach \i in {1,...,4}{\only<\i>{\clip{blocking}{\kitchen[height=.55\textheight]{siggraph_fig3b_panel\i}}}}
+\par\smallskip
+\foreach \i in {1,...,4}{\only<\i>{\clip{blocking}{\kitchen[height=.65\textheight]{siggraph_fig3b_panel\i}}}}
 \par
-\uncover<4->{\promptline{Does the robot want green for itself, or is it blocking the cheese on purpose? Can you tell?}}
+\uncover<4->{\promptline{Does it want green for itself, or is it blocking on purpose?}}
 \credit{Frames: Chandra et al.\ (2023), SIGGRAPH version, Fig.~3B. \playclip{blocking}}
-\note{\textbf{Speaker 1, 2 min.} Play the clip, or step through the four frames. Do not name the method yet.
+\note{\textbf{Speaker 1, 1.5 min.} Click once to play the clip. Click again to show the question. Do not name the method yet.
 
 Let the room vote: own goal, or on purpose? Ask one person from each side for a reason. Keep the vote count. We come back to this scene in part 3.}
 \end{frame}
@@ -165,7 +170,7 @@ The robot wants to keep the cheese off green.
 \end{columns}
 \promptline{What would you have the robot do to make it look like it's blocking the cheese on purpose?}
 \credit{Frame: Chandra et al.\ (2023), SIGGRAPH version, Fig.~3B.}
-\note{\textbf{Speaker 1, 1 min.} Both explanations predict the same moves, so the scene cannot tell them apart.
+\note{\textbf{Speaker 1, 45 s.} Both explanations predict the same moves, so the scene cannot tell them apart.
 
 Collect one or two suggestions for a better scene. Do not judge them. The paper's own answer comes at the end of part 3.}
 \end{frame}
@@ -191,9 +196,9 @@ Collect one or two suggestions for a better scene. Do not judge them. The paper'
 \end{columns}
 \promptline{Can we compute which scene moves the audience's beliefs where we want them?}
 \credit{Both as discussed in Chandra et al.\ (2023), p.~1. The drawing is ours, not a frame from the film.}
-\note{\textbf{Speaker 1, 1.5 min.} Heider and Simmel is the paper's opening example. It shows that people read minds into very simple shapes.
+\note{\textbf{Speaker 1, 75 s.} Heider and Simmel is the paper's opening example. It shows that people read minds into very simple shapes.
 
-Kukkonen is a literary theorist. Her term ``probability design'' is the idea that the paper turns into a computer model. The audience's belief over time is the thing that gets designed.}
+Kukkonen studies literature. Her term ``probability design'' is the idea that the paper turns into a computer model. The audience's belief over time is the thing that gets designed.}
 \end{frame}
 
 \begin{frame}{Roadmap}
@@ -260,7 +265,7 @@ Steps 1 to 3 fit both tiles equally well. Step 4 makes sense for \green{green} a
 \end{column}
 \end{columns}
 \credit{This is Bayesian theory of mind, as in our session on Baker et al.\ (2011). Percentages calculated for this toy grid.}
-\note{\textbf{Speaker 1, 1.5 min.} This is the model from the December session on Baker et al. Cover the bars with your hand and ask for a guess after step 3, then after step 4.
+\note{\textbf{Speaker 1, 75 s.} This is the model from the December session on Baker et al. Cover the bars with your hand and ask for a guess after step 3, then after step 4.
 
 The numbers are ours: step cost 1, $\beta=1$, equal priors.}
 \end{frame}
@@ -297,101 +302,11 @@ The numbers are ours: step cost 1, $\beta=1$, equal priors.}
 \credit{\uncover<2->{Dots: the viewer's belief in green after each step, calculated for this toy grid. Idea after Dragan et al.\ (2013).}}
 \note{\textbf{Speaker 1, 1.5 min.} Same two routes as before. Ask which one a storyteller would pick before you show the curves.
 
-Dragan et al. call this kind of motion ``legible.}
-\end{frame}
+A planner acts \emph{in} a situation. A storyteller acts \emph{out} a situation. Say both terms, because we need them again for Borges.
 
-\begin{frame}{Planning, inverse planning, inverse inverse planning}
-\centering
-\begin{tikzpicture}[
-  font=\small,
-  box/.style={draw, rounded corners=3pt, minimum width=2.4cm, minimum height=0.9cm, align=center, fill=softGray},
-  arr/.style={-{Stealth[length=2.5mm]}, thick},
-  arrlab/.style={above=2pt, font=\scriptsize, align=center},
-  lab/.style={font=\footnotesize\bfseries, anchor=east, align=right},
-  scale=0.89, transform shape,
-]
-  \node[lab] at (-0.2,0) {Planning\\[-0.2em]{\scriptsize\mdseries act}};
-  \node[box] (g1) at (1.3,0) {goal};
-  \node[box] (a1) at (6.0,0) {actions};
-  \draw[arr] (g1) -- node[arrlab]{agent} (a1);
+If somebody asks whether the two inverses cancel out: no, because the storyteller aims at a belief and not at a reward. The appendix has a slide for this.
 
-  \node[lab] at (-0.2,-1.5) {Inverse planning\\[-0.2em]{\scriptsize\mdseries ToM: infer the goal}};
-  \node[box] (a2) at (1.3,-1.5) {actions};
-  \node[box, fill=beliefPurple!12] (b2) at (6.0,-1.5) {\belief{guess of the goal}};
-  \draw[arr] (a2) -- node[arrlab]{viewer} (b2);
-
-  \node[lab] at (-0.2,-3.25) {Inverse inverse planning\\[-0.2em]{\scriptsize\mdseries shape the inference}};
-  \node[box, fill=tellerTeal!12] (t3) at (1.3,-3.25) {\teller{target belief}};
-  \node[box] (a3) at (6.0,-3.25) {script};
-  \node[box, fill=beliefPurple!12] (b3) at (10.4,-3.25) {\belief{viewer's belief}};
-  \draw[arr] (t3) -- node[arrlab]{storyteller} (a3);
-  \draw[arr] (a3) -- node[arrlab]{simulated\\viewer} (b3);
-  \draw[arr, dashed, tellerTeal] (b3.south) -- ++(0,-0.45) -| node[pos=0.25, below, font=\scriptsize]{compare the predicted belief with the target} (t3.south);
-\node[draw=beliefPurple,dashed,fit=(a2)(b2),inner sep=8pt]{};
-  \node[draw=beliefPurple,dashed,fit=(a3)(b3),inner sep=8pt]{};
-\end{tikzpicture}
-
-\promptline{Each level contains the one above it. To choose a scene, the storyteller simulates a viewer, who simulates a planner.}
-\note{\textbf{Speaker 1, 1 min.} The dashed box in row 2 appears again inside row 3. In December we took the role of the viewer. Today the storyteller runs that viewer as a simulation.}
-\end{frame}
-
-\begin{frame}{What does the second “inverse” add?}
-\renewcommand{\arraystretch}{1.45}
-\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{2.1cm}>{\RaggedRight\arraybackslash}X>{\RaggedRight\arraybackslash}X@{}}
- & \belief{\textbf{Inverse planning}} & \teller{\textbf{Inverse inverse planning}}\\
-\midrule
-Who does it? & a viewer & a storyteller\\
-Starts from & actions that already happened & a belief the viewer should reach\\
-Looks for & the goal behind the actions & actions that lead the viewer to that belief\\
-Asks & “Why did the robot do that?” & “What should the robot do so that people think it is helping?”\\
-Result & an interpretation & a scene\\
-\end{tabularx}
-\par\bigskip
-\uncover<2->{\textbf{Don't the two inverses cancel out?} No. A planner picks actions for the \robot{robot's reward}: it acts \emph{in} a situation. A storyteller picks actions for the \belief{viewer's belief}: it acts \emph{out} a situation.}
-\credit{“Acting in” and “acting out”: Chandra et al.\ (2023), p.~1.}
-\note{\textbf{Speaker 1, 1 min.} Go through the ``Asks row only. Then answer the question that somebody will have: the two inverses do not cancel out, because the storyteller aims at a belief and not at a reward.}
-\end{frame}
-
-\begin{frame}{Speakers plan for a listener's inference too}
-\begin{columns}[c,onlytextwidth]
-\begin{column}{.40\linewidth}
-\centering
-\begin{tikzpicture}[scale=.9]
-\fill[robotBlue] (0,0) rectangle ++(.8,.8);
-\fill[robotBlue] (2.0,.4) circle (.42);
-\fill[goalGreen] (3.2,0) rectangle ++(.8,.8);
-\node[font=\large] at (2.0,1.6) {“the \textbf{blue} one”};
-\end{tikzpicture}
-\par\medskip
-{\small Which one does the speaker mean?}
-\par\medskip
-\uncover<2->{\begin{tikzpicture}[font=\footnotesize]
-  \fill[robotBlue!55] (0,0) rectangle (3.0,.42) node[midway,black]{square 60\%};
-  \fill[robotBlue!25] (3.0,0) rectangle (5.0,.42) node[midway,black]{circle 40\%};
-\end{tikzpicture}
-\par\smallskip
-{\footnotesize For the circle, “the circle” would have been clearer.}}
-\end{column}
-\begin{column}{.56\linewidth}
-\textbf{Rational Speech Acts} (Frank \& Goodman, 2012)\par\smallskip
-A listener asks why the speaker chose these words. A speaker chooses words with that listener in mind.
-\par\bigskip
-\uncover<2->{\renewcommand{\arraystretch}{1.25}
-\begin{tabular}{@{}ll@{}}
-\belief{\textbf{Speaker and listener}} & \teller{\textbf{Storyteller and viewer}}\\
-\midrule
-words & moves\\
-what did they mean? & what does the robot want?\\
-one inference & a \textbf{path} of beliefs over time\\
-\end{tabular}}
-\end{column}
-\end{columns}
-\credit{Comparison from Chandra et al.\ (2023), p.~2. Percentages: our calculation, standard model with $\alpha=1$ and equal priors.}
-\note{\textbf{Speaker 1, 2 min.} This slide is for the linguistics side of the session. Ask the question before you show the bars.
-
-A speaker who means the circle has a better word, ``circle''. A speaker who means the blue square has no single word that is unique. So ``blue'' points to the square a little more.
-
-The difference that the authors stress: a speaker usually aims at one inference. A storyteller aims at a whole sequence of beliefs, and may want some of them to be wrong for a while.}
+Dragan et al. call this kind of motion ``legible''.}
 \end{frame}
 
 \section{The viewer}
@@ -401,7 +316,7 @@ The difference that the authors stress: a speaker usually aims at one inference.
 
 \begin{column}{0.48\textwidth}
 {\centering
-\kitchen[width=.86\linewidth]{siggraph_fig3b_panel1}\\[0.2em]
+\kitchen[width=.83\linewidth]{siggraph_fig3b_panel1}\\[0.2em]
 {\scriptsize \robot{robot}, \cheese{cheese}, goal tiles \pink{pink} and \green{green}, a round table}\par}
 
 \begin{block}{\faDiceFive\ Rules}
@@ -435,39 +350,11 @@ The difference that the authors stress: a speaker usually aims at one inference.
 
 \end{columns}
 \figsource{Ullman et al.\ (2009), adapted by Chandra et al.\ (2023). Frame: SIGGRAPH version, Fig.~3B, CC BY 4.0.}
-\note{\textbf{Speaker 1, 1.5 min.} Now the paper's own world. The cheese is weak, the robot is strong.
+\note{\textbf{Speaker 1, 75 s.} Now the paper's own world. The cheese is weak, the robot is strong.
+
+Say one sentence about the nested predictions: the robot expects the cheese to follow its own plan, and the cheese assumes that the robot moves at random. The appendix has the drawing.
 
 The attitude is one number. Positive means that the robot gains when the cheese gains.}
-\end{frame}
-
-\begin{frame}{Whose actions does each character predict?}
-\begin{columns}[T,onlytextwidth]
-
-\begin{column}{0.50\textwidth}
-\centering
-\begin{tikzpicture}[
-  lvl/.style={draw, rounded corners=4pt, align=center, font=\footnotesize},
-]
-  \node[lvl, fill=robotBlue!10, draw=robotBlue, minimum width=6.3cm, minimum height=3.3cm] (r) at (0,0) {};
-  \node[font=\footnotesize\bfseries, robotBlue, anchor=north west] at (r.north west) {\ robot plans \dots};
-  \node[lvl, fill=cheeseGold!15, draw=cheeseGold, minimum width=5.5cm, minimum height=2.0cm] (c) at (0,-0.35) {};
-  \node[font=\footnotesize\bfseries, cheeseGold!70!black, anchor=north west] at (c.north west) {\ \dots\ around a cheese that plans \dots};
-  \node[lvl, fill=white, draw=gray, minimum width=3.0cm, minimum height=0.7cm] at (0,-0.65) {\dots\ around a \emph{random} robot};
-\end{tikzpicture}
-\\[0.3em]{\scriptsize two levels of theory of mind inside the planner}
-\end{column}
-
-\begin{column}{0.46\textwidth}
-The \cheese{cheese} plans its route assuming the robot moves at random.
-\par\bigskip
-The \robot{robot} plans its next move based on what it expects the cheese to do.
-\end{column}
-
-\end{columns}
-\figsource{Ullman et al.\ (2009). The seminar explored this kind of nested reasoning in the \texttt{memo} workshop.}
-\note{\textbf{Speaker 1, 1 min.} Two levels only. The robot models the cheese, and the cheese models a random robot. This stops the recursion.
-
-Check after 14 January that the \texttt{memo} session really covered this. If not, change the source line.}
 \end{frame}
 
 \begin{frame}{The viewer weighs 30 possible explanations}
@@ -514,7 +401,7 @@ Check after 14 January that the \texttt{memo} session really covered this. If no
 \end{columns}
 
 \promptline{How likely is it that the robot wants to help? Add the probabilities of all 12 outlined cells.}
-\note{\textbf{Speaker 1, 1.5 min.} Each cell is one complete explanation. The question ``does it help? is the sum of the two outlined rows.}
+\note{\textbf{Speaker 1, 1.5 min.} Each cell is one complete explanation. The question ``does it help?'' is the sum of the two outlined rows.}
 \end{frame}
 
 \begin{frame}{How the viewer updates its beliefs after each move}
@@ -541,7 +428,7 @@ Each hypothesis $H$ specifies \textbf{both characters' goals} and \textbf{the ro
 \par\medskip
 If pushing the cheese onto pink is more likely under helping than indifference, the push shifts the odds toward helping.
 \figsource{Chandra et al.\ (2023), p.~2, following Ullman et al.\ (2009).}
-\note{\textbf{Speaker 1, 1.5 min.} Say the formula in words: old belief times how well the move fits. The appendix has a slide on how the likelihood comes from Q-values.}
+\note{\textbf{Speaker 1, 75 s.} Say the formula in words: old belief times how well the move fits. The appendix has a slide on how the likelihood comes from Q-values.}
 \end{frame}
 
 \section{The storyteller}
@@ -568,9 +455,14 @@ If pushing the cheese onto pink is more likely under helping than indifference, 
 A script specifies where both characters start, how they move and whether each move succeeds.
 \par\medskip
 For example, the storyteller can make the cheese's move fail, giving the robot a chance to help.
+\par\medskip
+\textbf{The search.} The computer tries 500 random settings. It builds each script step by step and keeps the version with the best score.
 \end{minipage}
 \end{beamercolorbox}
-\note{\textbf{Speaker 1, 1 min.} The surprising part is the die: the storyteller also decides whether a move succeeds.}
+\credit{Search settings: Chandra et al.\ (2023), SIGGRAPH version, section~3.}
+\note{\textbf{Speaker 1, 1 min.} The surprising part is the die: the storyteller also decides whether a move succeeds.
+
+The search is a beam search. For most clips it keeps only one script per setting. The next slide shows the score.}
 \end{frame}
 
 \begin{frame}{Helping earns a higher score when viewers see it early}
@@ -613,80 +505,19 @@ Late evidence & $0.2+0.3+0.9=\mathbf{1.4}$ & Same final belief
 \note{\textbf{Speaker 1, 1 min.} The score adds up the belief after every step. A late surprise loses points. This is why the optimized scene shows the help at once.}
 \end{frame}
 
-\begin{frame}{Beam search keeps the most promising partial scripts}
-\begin{columns}[T,onlytextwidth]
-
-\begin{column}{0.48\textwidth}
+\begin{frame}{Scene 1: a helpful robot that plans for itself}
 \centering
-\begin{tikzpicture}[node distance=0.28cm]
-  \node[chainbox=4.7cm] (c) {\textbf{extend each kept script by one step}\\{\scriptsize all moves and outcomes}};
-  \node[chainbox=4.7cm, below=of c, fill=beliefPurple!12, draw=beliefPurple] (a) {\textbf{update the simulated viewer}\\{\scriptsize belief after every step so far}};
-  \node[chainbox=4.7cm, below=of a, fill=tellerTeal!12, draw=tellerTeal] (s) {\textbf{score the partial script}\\{\scriptsize add the new belief to the running total}};
-  \node[chainbox=4.7cm, below=of s] (k) {\textbf{keep the best}};
-  \foreach \u/\v in {c/a, a/s, s/k} \draw[chainarr] (\u) -- (\v);
-  \draw[chainarr, dashed] (k.west) -- ++(-0.35,0) |- node[pos=0.25, left, font=\scriptsize, align=right]{repeat\\15 steps} (c.west);
-\end{tikzpicture}
-\end{column}
+\scenestill{help-baseline}{fig1_still}
+\promptline{Does this robot look helpful?}
+\credit{Chandra et al.\ (2023), scene from Fig.~1, CC BY 4.0. \playclip{help-baseline}}
+\note{\textbf{Speaker 1, 45 s.} Click to play the clip. Take two or three quick answers before the next slide.
 
-\begin{column}{0.48\textwidth}
-\begin{block}{\faSitemap\ Why not try everything?}
-\begin{itemize}\tightitem
-  \item each step: 5 robot moves $\times$ 5 cheese moves, plus outcomes
-  \item 15 steps give $25^{15}$ possible action strings before checking constraints or outcomes
-\end{itemize}
-{\scriptsize\color{black!65}Our rough count, not from the paper.}
-\end{block}
-\par\medskip
-\textbf{In practice:} 500 random settings. For most clips, only the single best script per setting survives each step (greedy search).
-\par\smallskip
-A clip takes a couple of minutes.
-
-\end{column}
-
-\end{columns}
-\credit{Settings and beam width: Chandra et al.\ (2023), SIGGRAPH version, section~3.}
-\note{\textbf{Speaker 1, 1 min.} The name ``beam search sounds bigger than it is. For most clips the beam has width 1. Only the flashbacks needed width 100.}
-\end{frame}
-
-\begin{frame}{Two ways to show a helpful robot}
-\begin{columns}[T,onlytextwidth]
-
-\begin{column}{0.48\textwidth}
-\begin{block}{\faWalking\ Naïve planning}
-\centering
-\begin{tikzpicture}[node distance=0.22cm]
-  \node[chainbox=4.8cm] (a) {random setting};
-  \node[chainbox=4.8cm, below=of a] (b) {random goals with the wanted attitude (for example ``helps'')};
-  \node[chainbox=4.8cm, below=of b] (c) {both characters follow their \alert{own best} policies};
-  \foreach \u/\v in {a/b, b/c} \draw[chainarr] (\u) -- (\v);
-\end{tikzpicture}
-\end{block}
-\end{column}
-
-\begin{column}{0.48\textwidth}
-\begin{block}{\faTheaterMasks\ Inverse inverse planning}
-\centering
-\begin{tikzpicture}[node distance=0.22cm]
-  \node[chainbox=4.8cm, fill=tellerTeal!12, draw=tellerTeal] (a) {setting chosen by the search};
-  \node[chainbox=4.8cm, below=of a, fill=tellerTeal!12, draw=tellerTeal] (b) {goals left open};
-  \node[chainbox=4.8cm, below=of b, fill=tellerTeal!12, draw=tellerTeal] (c) {moves chosen for the \belief{audience's belief}};
-  \foreach \u/\v in {a/b, b/c} \draw[chainarr] (\u) -- (\v);
-\end{tikzpicture}
-\end{block}
-\end{column}
-
-\end{columns}
-
-\slideendspace
-\par\medskip
-If the cheese already sits on its goal, even a helpful robot has little reason to intervene.
-
-\note{\textbf{Speaker 1, 45 s.} The baseline robot is a helper too. It just acts for itself and not for an audience.}
+This is the paper's baseline, called naïve planning. The scene is random, the robot has a helping goal, and both characters follow their own best plan. Nobody plans for an audience. Ask who sees a helper in the clip.}
 \end{frame}
 
 \begin{frame}{Model prediction for the baseline}
 \centering
-\clip{help-baseline}{\includegraphics[width=.97\linewidth]{fig1_frames}}
+\includegraphics[width=.97\linewidth]{fig1_frames}
 \par\smallskip
 \begin{columns}[c,onlytextwidth]
 \begin{column}{.31\linewidth}
@@ -702,17 +533,25 @@ If the cheese already sits on its goal, even a helpful robot has little reason t
 Once the robot settles on green, \textcolor{blue}{\textbf{helping}} and indifference tie near 0.5.
 \end{column}
 \end{columns}
-\credit{Chandra et al.\ (2023), Fig.~1, CC BY 4.0. “Ambivalent” means indifferent. \playclip{help-baseline}}
-\note{\textbf{Speaker 1, 1.5 min.} Read the frames from left to right first, then the right-hand plot.
+\credit{Chandra et al.\ (2023), Fig.~1, CC BY 4.0. “Ambivalent” means indifferent.}
+\note{\textbf{Speaker 1, 1 min.} The strip shows the clip from the last slide. Go through it quickly, then the right-hand plot.
 
 The baseline robot really has a helping goal, but the cheese reaches pink alone. So the robot has nothing to do and walks to green.
 
 The paper does not discuss the early red bump. If somebody asks, our guess: before the robot reaches green, its walk is still compatible with a hindering robot. After it stays on green, hindering no longer fits.}
 \end{frame}
 
+\begin{frame}{Scene 2: a helpful robot that plans for an audience}
+\centering
+\scenestill{help-optimized}{fig2_still}
+\promptline{Does this robot look helpful?}
+\credit{Chandra et al.\ (2023), scene from Fig.~2, CC BY 4.0. \playclip{help-optimized}}
+\note{\textbf{Speaker 1, 30 s.} Click to play the clip. It is the same question as before. Ask when they were sure about the robot.}
+\end{frame}
+
 \begin{frame}{Model prediction for the optimized scene}
 \centering
-\clip{help-optimized}{\includegraphics[width=.97\linewidth]{fig2_frames}}
+\includegraphics[width=.97\linewidth]{fig2_frames}
 \par\smallskip
 \begin{columns}[c,onlytextwidth]
 \begin{column}{.31\linewidth}
@@ -728,23 +567,33 @@ The paper does not discuss the early red bump. If somebody asks, our guess: befo
 The cheese's goal only becomes clear around time 13. The model is sure of the help before it knows what the cheese wants.
 \end{column}
 \end{columns}
-\credit{Chandra et al.\ (2023), Fig.~2, CC BY 4.0. The time axis is longer than in Fig.~1. \playclip{help-optimized}}
-\note{\textbf{Speaker 1, 1.5 min.} Compare the right-hand plot with the previous slide. There the blue line ended at 0.5, here it is near 1 almost from the start.
+\credit{Chandra et al.\ (2023), Fig.~2, CC BY 4.0. The time axis is longer than in Fig.~1.}
+\note{\textbf{Speaker 1, 1 min.} Compare the right-hand plot with the one for the baseline. There the blue line ended at 0.5, here it is near 1 almost from the start.
 
 Point at the order: help is certain at time 2, the cheese's goal at about time 13. Ask the room to remember this. We use it in part 6, because people may not decide that early.}
 \end{frame}
 
+\begin{frame}{Scene 3: a hindering robot that plans for an audience}
+\centering
+\scenestill{hinder-optimized}{siggraph_fig3a_still}
+\promptline{What is different from the opening scene?}
+\credit{Chandra et al.\ (2023), SIGGRAPH version, scene from Fig.~3A, CC BY 4.0. \playclip{hinder-optimized}}
+\note{\textbf{Speaker 1, 45 s.} Remind the room of the opening scene and the vote. Then click to play the clip.
+
+Let the room find the difference: this robot never steps on green.}
+\end{frame}
+
 \begin{frame}{Which explanation still fits?}
 \centering
-\clip{blocking}{\includegraphics[width=.88\linewidth]{siggraph_fig3b_hinder_baseline}}
+\includegraphics[width=.88\linewidth]{siggraph_fig3b_hinder_baseline}
 \par
-\uncover<2->{\clip{hinder-optimized}{\includegraphics[width=.88\linewidth]{siggraph_fig3a_hinder}}}
+\uncover<2->{\includegraphics[width=.88\linewidth]{siggraph_fig3a_hinder}}
 \par
 \uncover<2->{\promptline{The optimized robot never steps on green, so “it wants green” no longer fits.}}
-\credit{Chandra et al.\ (2023), SIGGRAPH version, Fig.~3A--B, CC BY 4.0. \playclip[Top row]{blocking}\quad\uncover<2->{\playclip[Bottom row]{hinder-optimized}}}
-\note{\textbf{Speaker 1, 2 min.} The top row is the opening scene. Remind the room of the vote.
+\credit{Chandra et al.\ (2023), SIGGRAPH version, Fig.~3A--B, CC BY 4.0.}
+\note{\textbf{Speaker 1, 1 min.} The top row is the opening scene. The robot there ends on green, so ``it wants green'' still fits.
 
-Show the second row and compare it with the suggestions from the start. The robot pushes the cheese into a corner and stands in the doorway next to green.
+Show the second row, which is the clip from the last slide. The robot pushes the cheese into a corner and stands in the doorway next to green.
 
 \textbf{Handover:} ``The simulated viewer is now convinced. Next we look at what real people saw.''}
 \end{frame}
@@ -762,7 +611,7 @@ After each clip they answered one question.
 \textbf{Helping}\qquad \textbf{Hindering}\qquad \textbf{Indifferent}\qquad \textbf{Unclear}
 \par\bigskip
 \credit{Experiment 1. Each method generated 20 clips for each of the three intended relations.}
-\note{\textbf{Speaker 2, 45 s.} Point out the fourth answer, ``unclear. So a guess would be right about one time in four.}
+\note{\textbf{Speaker 2, 30 s.} Point out the fourth answer, ``unclear''. So a guess would be right about one time in four.}
 \end{frame}
 
 \begin{frame}{Viewers recognized helping more often (6\% to 73\%)}
@@ -788,42 +637,29 @@ Optimized: 3 of 20 clips scored 0\%.
 \end{column}
 \end{columns}
 \credit{Chandra et al.\ (2023), Fig.~3, CC BY 4.0. “Ours” is the optimized method. Each bar is one clip, dashed lines are means. $p<0.01$ for helping and hindering. We counted the clips from the figure.}
-\note{\textbf{Speaker 2, 2.5 min.} Explain how to read the figure: one bar per clip, 20 clips per panel, the dashed line is the mean.
+\note{\textbf{Speaker 2, 2 min.} Explain how to read the figure: one bar per clip, 20 clips per panel, the dashed line is the mean.
 
 Give the means first: 6 to 73 for helping, 29 to 63 for hindering, no change for indifference. Then show the spread. The method works on average, but some optimized clips fail completely.
 
 The paper reports a two-tailed binomial test. It does not say whether the test accounts for repeated answers from one person or on one clip.}
 \end{frame}
 
-\begin{frame}{How much of the gain comes from choosing the setting?}
-\begin{columns}[T,onlytextwidth]
-\begin{column}{.47\linewidth}
-\begin{block}{The baseline}
-A helpful robot starts in a random scene. The cheese may already be on its goal tile.
-\end{block}
-\end{column}
-\begin{column}{.47\linewidth}
-\begin{block}{The storyteller}
-The storyteller can put the cheese where it needs help and show the robot stepping in.
-\end{block}
-\end{column}
-\end{columns}
-\par\bigskip
-\textbf{A test we would add (not in the paper)}\par\smallskip
-Give both methods the same starting positions and possible outcomes. Then compare how often viewers recognize helping.
-\note{\textbf{Speaker 2, 1 min.} The baseline gets a random scene, the storyteller picks its own. Part of the jump from 6 to 73 can come from this choice alone.
-
-Fair answer to an objection: choosing the setting is part of storytelling. We only say that the study does not separate the two effects.}
+\begin{frame}{Is this box light or heavy?}
+\centering
+\clip{mime-only}{\includegraphics[height=.62\textheight]{fig4a_hopper.png}}
+\promptline{Light or heavy? Raise your hand for heavy.}
+\credit{Chandra et al.\ (2023), scene from Fig.~4a, CC BY 4.0. \playclip{mime-only}}
+\note{\textbf{Speaker 2, 30 s.} Click to play the clip. It takes 15 seconds. Ask for a show of hands and do not give the answer yet.}
 \end{frame}
 
 \begin{frame}{Can a light box look heavy?}
 \begin{columns}[c,onlytextwidth]
-\begin{column}{.43\textwidth}
+\begin{column}{.60\textwidth}
 \centering
-\includegraphics[width=.94\linewidth]{fig4a_hopper.png}
+\clip{mime}{\includegraphics[height=.68\textheight]{fig4a_hopper.png}}
 \figsource{Chandra et al.\ (2023), Fig.~4a.\\\playclip{mime}}
 \end{column}
-\begin{column}{.52\textwidth}
+\begin{column}{.37\textwidth}
 \begin{enumerate}
 \setlength{\itemsep}{1em}
 \item A hopping robot pulls a light box uphill.
@@ -832,7 +668,9 @@ Fair answer to an objection: choosing the setting is part of storytelling. We on
 \end{enumerate}
 \end{column}
 \end{columns}
-\note{\textbf{Speaker 2, 1 min.} Play the clip. The two small panels show honest robots with a light and a heavy box. The large panel below is the mime.}
+\note{\textbf{Speaker 2, 1 min.} Give the answer: the box was light. Then click to play the clip with all three robots, 40 seconds long. The two small panels move first. They show honest robots with a light and a heavy box. Then the large panel moves, and that is the mime from the last slide.
+
+Talk through the three steps while the clip plays.}
 \end{frame}
 
 \begin{frame}{Viewers often judged the mime's light box to be heavier}
@@ -855,17 +693,24 @@ Fair answer to an objection: choosing the setting is part of storytelling. We on
 \par\medskip
 Last bar: in \textbf{68.6\%} of comparisons with a box five times as heavy, viewers thought the mime's light box was the heavier one.
 \credit{Chandra et al.\ (2023), Fig.~4b, CC BY 4.0. Heavy vs.\ light 97\%, mime vs.\ light 95.7\%. All three $p<0.01$. Error bars: 95\% confidence intervals.}
-\note{\textbf{Speaker 2, 1.5 min.} The first three bars compare equal conditions and sit at chance. The fourth bar is the sanity check. The last two are the result.
+\note{\textbf{Speaker 2, 75 s.} The first three bars compare equal conditions and sit at chance. The fourth bar is the sanity check. The last two are the result.
 
 $N=70$ in the figure title fits the number of answers per bar: 35 people times 12 pairs, split over six bars. The paper does not state this split.}
 \end{frame}
 
 \section{Story devices and Borges}
 
+\begin{frame}{Scene 4: the robot and the cheese}
+\centering
+\scenestill{twist}{siggraph_fig3c_still}
+\promptline{Is the robot helping? Decide while you watch.}
+\credit{Chandra et al.\ (2023), SIGGRAPH version, scene from Fig.~3C, CC BY 4.0. \playclip{twist}}
+\note{\textbf{Speaker 2, 45 s.} Click to play the clip and let it run to the end. Ask who changed their mind, and when.}
+\end{frame}
+
 \begin{frame}{How would you design a plot twist?}
 \centering
-\clip{twist}{\only<1>{\includegraphics[width=.49\linewidth,trim=0bp 0bp 228bp 0bp,clip]{siggraph_fig3c_twist}\hspace*{.49\linewidth}}%
-\only<2->{\includegraphics[width=.98\linewidth]{siggraph_fig3c_twist}}}
+\includegraphics[width=.98\linewidth]{siggraph_fig3c_twist}
 \par\medskip
 \begin{columns}[T,onlytextwidth]
 \begin{column}{.48\linewidth}
@@ -880,50 +725,50 @@ $N=70$ in the figure title fits the number of answers per bar: 35 people times 1
 \end{column}
 \end{columns}
 \uncover<2->{\promptline{Was that the plan all along?}}
-\credit{Chandra et al.\ (2023), SIGGRAPH version, Fig.~3C, CC BY 4.0. No viewer study tested this twist. \uncover<2->{\playclip{twist}}}
-\note{\textbf{Speaker 2, 1.5 min.} Stop after the first two frames and ask what will happen next.
+\credit{Chandra et al.\ (2023), SIGGRAPH version, Fig.~3C, CC BY 4.0. No viewer study tested this twist.}
+\note{\textbf{Speaker 2, 45 s.} Point at the first two frames, then at the last two. Ask what the storyteller had to change in the method for this. Then show the second target.
 
 The method stays the same. Only the target changes halfway through. This is ``probability design'' in its simplest form: first build a belief, then break it.}
 \end{frame}
 
-\begin{frame}{Dramatic irony depends on who knows what}
+\begin{frame}{Scene 5: a push to the east with two flashbacks}
 \centering
-\clip{irony}{\includegraphics[width=.98\linewidth]{siggraph_fig3e_irony}}
-\par\medskip
+The dim part of each clip is the flashback. The bright part at the end is the push.
+\par\bigskip
 \begin{columns}[T,onlytextwidth]
-\begin{column}{.48\linewidth}
-\begin{block}{What we know}
-The cheese wants \green{green}. Every push toward pink hinders it.
-\end{block}
+\begin{column}{.49\linewidth}
+\centering
+\clip{flashback-help}{\kitchen[width=.98\linewidth]{siggraph_fig4g_still}}
+\par\smallskip
+\textbf{First flashback}
 \end{column}
-\begin{column}{.48\linewidth}
-\begin{block}{What the robot seems to believe}
-The cheese wants \pink{pink}. Then the same pushes would help.
-\end{block}
+\begin{column}{.49\linewidth}
+\centering
+\clip{flashback-hinder}{\kitchen[width=.98\linewidth]{siggraph_fig4h_still}}
+\par\smallskip
+\textbf{Second flashback}
 \end{column}
 \end{columns}
-\par\medskip
-\textbf{Dramatic irony:} the audience knows something that a character in the story doesn't.
-\credit{Chandra et al.\ (2023), SIGGRAPH version, Fig.~3E, CC BY 4.0. The model scores both readings. It has no variable for the robot's mistaken belief. \playclip{irony}}
-\note{\textbf{Speaker 2, 1.5 min.} Give the definition first, then the scene.
+\bigskip
+\promptline{Does the last push help or hinder the cheese?}
+\credit{Chandra et al.\ (2023), SIGGRAPH version, scenes from Fig.~4G--H, CC BY 4.0. \playclip[First]{flashback-help}\quad\playclip[Second]{flashback-hinder}}
+\note{\textbf{Speaker 2, 45 s.} Click once for the first clip. Take an answer. Click again for the second clip.
 
-The objective rewards three things: the viewer thinks the cheese wants green, the robot hinders if the goal is green, and the robot would be helping if the goal were pink.
-
-The false belief is our reading of the scene. The 30 explanations contain no variable for what the robot believes.}
+In both clips the robot pushes the cheese east, away from both goals. Ask why it does that.}
 \end{frame}
 
 \begin{frame}{A flashback changes the meaning of a push}
 \centering
-\clip{flashback-help}{\includegraphics[width=.90\linewidth]{siggraph_fig4g_flashback_help}}
+\includegraphics[width=.90\linewidth]{siggraph_fig4g_flashback_help}
 \par
-\uncover<2->{\clip{flashback-hinder}{\includegraphics[width=.90\linewidth]{siggraph_fig4h_flashback_hinder}}}
+\uncover<2->{\includegraphics[width=.90\linewidth]{siggraph_fig4h_flashback_hinder}}
 \par\smallskip
-\only<1>{The table blocks the door next to pink. The cheese has to go the long way round, so the push east helps.}%
-\only<2->{The way west is free and the cheese is taking it. Now the push east takes it farther from pink.}
-\credit{Chandra et al.\ (2023), SIGGRAPH version, Fig.~4G--H, CC BY 4.0. \playclip[Top row]{flashback-help}\quad\uncover<2->{\playclip[Bottom row]{flashback-hinder}}}
-\note{\textbf{Speaker 2, 1.5 min.} Frame 1 shows the push that the storyteller must explain. Frames 2 to 4 are the scene that is generated for it.
+\textbf{Top:} the table blocks the door next to pink, so the push east helps.\par
+\uncover<2->{\textbf{Bottom:} the way west is free, so the push east hinders.}
+\credit{Chandra et al.\ (2023), SIGGRAPH version, Fig.~4G--H, CC BY 4.0.}
+\note{\textbf{Speaker 2, 1 min.} Frame 1 shows the push that the storyteller must explain. Frames 2 to 4 are the scene that is generated for it.
 
-Both rows end with a push to the east. Only the scene before the push differs, and it changes what the push means. Keep this in mind for Borges: his last paragraph does the same to the visit.}
+Both rows end with a push to the east. The rooms and the scene before the push differ, and they change what the push means. Keep this in mind for Borges: his last paragraph does the same to the visit.}
 \end{frame}
 
 \begin{frame}{Borges: a name in the telephone directory}
@@ -934,19 +779,47 @@ Yu Tsun is a Chinese agent spying for Germany in England. He has found out where
 Yu Tsun takes a train to visit Stephen Albert.
 \promptline{Why does he visit Albert? What is your first guess?}
 \credit{Jorge Luis Borges (1941), pp.~1--3 of the English text for this session. Quotation from p.~2.}
-\note{\textbf{Speaker 2, 1.5 min.} Do not reveal the name of the town. Collect first guesses. Most people will say that Albert is a contact or an informant.
+\note{\textbf{Speaker 2, 75 s.} Do not reveal the name of the town. Collect first guesses. Most people will say that Albert is a contact or an informant.
 
 People who read the text know the answer. Ask them to stay quiet for two slides.}
 \end{frame}
 
 \begin{frame}{At Stephen Albert's house}
-Albert explains that the labyrinth Yu Tsun's ancestor created is a novel in which different futures unfold side by side. In one of them, he tells Yu Tsun, they are enemies.
+\begin{columns}[c,onlytextwidth]
+\begin{column}{.42\linewidth}
+\centering
+\begin{tikzpicture}[
+  grow=down,
+  level distance=0.95cm,
+  level 1/.style={sibling distance=2.6cm},
+  level 2/.style={sibling distance=1.3cm},
+  level 3/.style={sibling distance=0.65cm},
+  every node/.style={circle, fill=gray!50, inner sep=1.6pt},
+  edge from parent/.style={draw, gray!60},
+  hot/.style={edge from parent/.style={draw, borgesRed, very thick}},
+  cold/.style={edge from parent/.style={draw, gray!60}},
+  on/.style={fill=borgesRed},
+]
+  \node[on] {}
+    child {node {} child {node {} child {node {}} child {node {}}} child {node {} child {node {}} child {node {}}}}
+    child[hot] {node[on] {}
+      child[cold] {node {} child {node {}} child {node {}}}
+      child {node[on] {} child[cold] {node {}} child {node[on] {}}}};
+\end{tikzpicture}
+\\[0.3em]{\footnotesize Ts'ui Pen's novel takes \emph{every} branch.\\ A storyteller keeps \borges{one} script.}
+\end{column}
+\begin{column}{.54\linewidth}
+Albert explains the labyrinth of Ts'ui Pen, Yu Tsun's ancestor. It is a novel in which different futures unfold side by side. In one of them, he tells Yu Tsun, they are enemies.
 \par\bigskip
-{\Large\borges{“But I am your friend.”}\quad Yu Tsun\par}
-\par\medskip
+{\Large\borges{“But I am your friend.”}\par}
+\par\bigskip
 \uncover<2->{As Albert turns to retrieve a letter, Yu Tsun shoots him. Madden arrives and arrests Yu Tsun.}
-\credit{Borges, pp.~6--8.}
-\note{\textbf{Speaker 2, 1 min.} Pause after ``But I am your friend'' and ask: what is the visit about now? Then show the shot.}
+\end{column}
+\end{columns}
+\credit{Borges, pp.~6--8. The tree is our drawing.}
+\note{\textbf{Speaker 2, 1 min.} The garden of forking paths is this novel. It keeps every possible future. Our storyteller searches the same kind of tree, but shows only the one path with the best effect on the audience.
+
+Read ``But I am your friend'' aloud. Yu Tsun says it. Pause and ask: what is the visit about now? Then show the shot.}
 \end{frame}
 
 \begin{frame}{One report, two interpretations}
@@ -967,7 +840,7 @@ He's expecting a place name. He finds it in the victim's surname, \borges{\textb
 \par\bigskip
 \uncover<2->{Yu Tsun later reads in those same newspapers that the town has been bombed.}
 \credit{Borges, p.~8. Yu Tsun says he had no other way to send the message.}
-\note{\textbf{Speaker 2, 1 min.} Both audiences read the same report. Ask what the Chief knows that the other readers do not. He knows what kind of answer to expect.}
+\note{\textbf{Speaker 2, 45 s.} Both audiences read the same report. Ask what the Chief knows that the other readers do not. He knows what kind of answer to expect.}
 \end{frame}
 
 \begin{frame}{Yu Tsun is a storyteller with one viewer}
@@ -995,7 +868,7 @@ The model has no term for what the act costs. Borges ends on it: Yu Tsun speaks 
 \par\bigskip
 \textbf{A limit of the kitchen model.} Each move changes the probabilities of 30 possible explanations. The model has no way to add a new one. Yu Tsun counts on a Chief who considers that a surname might name a town. Most readers don't think of it until the last paragraph.
 \credit{The seminar's session on LLM-augmented inverse planning covered how Gelpí et al.\ (2025) use a language model to propose explanations before Bayesian inference.}
-\note{\textbf{Speaker 2, 1.5 min.} Two audiences, two storytellers: Yu Tsun writes for the Chief, Borges writes for us.
+\note{\textbf{Speaker 2, 75 s.} Two audiences, two storytellers: Yu Tsun writes for the Chief, Borges writes for us.
 
 An explanation that is not on the list cannot gain probability. That is where the December session on language models connects: they could propose the missing explanation.}
 \end{frame}
@@ -1010,21 +883,21 @@ An explanation that is not on the list cannot gain probability. That is where th
 \par\medskip
 \textbf{It transfers.} The same idea conveys an attitude in the kitchen and a weight on the hill.
 \par\medskip
-\textbf{It is flexible.} Twist, irony and flashback need only a new target, not a new method.
+\textbf{It is flexible.} A twist or a flashback needs only a new target, not a new method.
 \end{block}
 \end{column}
 \begin{column}{.47\linewidth}
 \begin{block}{Open}
 \textbf{Scale.} Every extra character, goal or step makes the search grow. Live improvisation is still too slow.
 \par\medskip
-\textbf{Story devices.} No study tested whether viewers felt surprise or irony.
+\textbf{Story devices.} No study tested whether viewers felt surprise.
 \par\medskip
-\textbf{Human storytellers.} We don't know whether writers plan by predicting an audience's beliefs.
+\textbf{The setting.} The baseline starts from a random scene, the storyteller picks its own. Part of the gain can come from that choice.
 \end{block}
 \end{column}
 \end{columns}
 \credit{Our assessment. Scale is the main limit named by the authors, Chandra et al.\ (2023), p.~6.}
-\note{\textbf{Speaker 2, 1.5 min.} Do not read the slide out. Pick one point per column.
+\note{\textbf{Speaker 2, 75 s.} Do not read the slide out. Pick one point per column.
 
 Scale is the authors' own main limit. They also name emotion in the viewer model as future work. The other two open points are ours.}
 \end{frame}
@@ -1062,10 +935,10 @@ Three kinds of planning & Inverse planning infers a goal from actions. Inverse i
 The viewer & A Bayesian observer reweights 30 explanations after every move.\\
 The storyteller & A search looks for the script that keeps the viewer's belief close to the target at every step.\\
 The evidence & People recognized helping in 73\% of responses instead of 6\%. For hindering it was 63\% instead of 29\%.\\
-Story devices and Borges & A new target belief gives a twist, irony or a flashback. Yu Tsun plans a murder for what the Chief will infer from it.\\
+Story devices and Borges & A new target belief gives a twist or a flashback. Yu Tsun plans a murder for what the Chief will infer from it.\\
 Assessment & The method works on average. We don't know when viewers made up their minds, or whether it scales.\\
 \end{tabularx}
-\note{\textbf{Speaker 2, 1 min.} Same six questions as on the roadmap. Read the questions aloud and let the slide answer.}
+\note{\textbf{Speaker 2, 1 min.} Same six questions as on the roadmap. Do not read the answers out. Name the two numbers for helping and say the last row in your own words.}
 \end{frame}
 
 \begin{frame}{Discussion}
@@ -1075,11 +948,261 @@ Assessment & The method works on average. We don't know when viewers made up the
 \uncover<2->{\large Could you measure surprise without interrupting the story?}
 \note{\textbf{Both.} One idea if the room is quiet: stop the same clip at different points for different viewers, and compare their answers with the curve. Each person sees only one stopping point, so nobody is interrupted.
 
-For linguists: does a speaker ever want the listener to be wrong for a while? Garden-path sentences and jokes do that.}
+For linguists: the appendix has a slide on Rational Speech Acts. Does a speaker ever want the listener to be wrong for a while? Garden-path sentences and jokes do that.}
 \end{frame}
 
 \appendix
 \setbeamertemplate{frame footer}{Appendix}
+
+\begin{frame}{Appendix: the three kinds of planning side by side}
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw, rounded corners=3pt, minimum width=2.4cm, minimum height=0.9cm, align=center, fill=softGray},
+  arr/.style={-{Stealth[length=2.5mm]}, thick},
+  arrlab/.style={above=2pt, font=\scriptsize, align=center},
+  lab/.style={font=\footnotesize\bfseries, anchor=east, align=right},
+  scale=0.89, transform shape,
+]
+  \node[lab] at (-0.2,0) {Planning\\[-0.2em]{\scriptsize\mdseries act}};
+  \node[box] (g1) at (1.3,0) {goal};
+  \node[box] (a1) at (6.0,0) {actions};
+  \draw[arr] (g1) -- node[arrlab]{agent} (a1);
+
+  \node[lab] at (-0.2,-1.5) {Inverse planning\\[-0.2em]{\scriptsize\mdseries ToM: infer the goal}};
+  \node[box] (a2) at (1.3,-1.5) {actions};
+  \node[box, fill=beliefPurple!12] (b2) at (6.0,-1.5) {\belief{guess of the goal}};
+  \draw[arr] (a2) -- node[arrlab]{viewer} (b2);
+
+  \node[lab] at (-0.2,-3.25) {Inverse inverse planning\\[-0.2em]{\scriptsize\mdseries shape the inference}};
+  \node[box, fill=tellerTeal!12] (t3) at (1.3,-3.25) {\teller{target belief}};
+  \node[box] (a3) at (6.0,-3.25) {script};
+  \node[box, fill=beliefPurple!12] (b3) at (10.4,-3.25) {\belief{viewer's belief}};
+  \draw[arr] (t3) -- node[arrlab]{storyteller} (a3);
+  \draw[arr] (a3) -- node[arrlab]{simulated\\viewer} (b3);
+  \draw[arr, dashed, tellerTeal] (b3.south) -- ++(0,-0.45) -| node[pos=0.25, below, font=\scriptsize]{compare the predicted belief with the target} (t3.south);
+\node[draw=beliefPurple,dashed,fit=(a2)(b2),inner sep=8pt]{};
+  \node[draw=beliefPurple,dashed,fit=(a3)(b3),inner sep=8pt]{};
+\end{tikzpicture}
+
+\promptline{Each level contains the one above it. To choose a scene, the storyteller simulates a viewer, who simulates a planner.}
+\note{\textbf{Backup.} The dashed box in row 2 appears again inside row 3. In December we took the role of the viewer. Today the storyteller runs that viewer as a simulation.}
+\end{frame}
+
+\begin{frame}{Appendix: what does the second “inverse” add?}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{2.1cm}>{\RaggedRight\arraybackslash}X>{\RaggedRight\arraybackslash}X@{}}
+ & \belief{\textbf{Inverse planning}} & \teller{\textbf{Inverse inverse planning}}\\
+\midrule
+Who does it? & a viewer & a storyteller\\
+Starts from & actions that already happened & a belief the viewer should reach\\
+Looks for & the goal behind the actions & actions that lead the viewer to that belief\\
+Asks & “Why did the robot do that?” & “What should the robot do so that people think it is helping?”\\
+Result & an interpretation & a scene\\
+\end{tabularx}
+\par\bigskip
+\uncover<2->{\textbf{Don't the two inverses cancel out?} No. A planner picks actions for the \robot{robot's reward}: it acts \emph{in} a situation. A storyteller picks actions for the \belief{viewer's belief}: it acts \emph{out} a situation.}
+\credit{“Acting in” and “acting out”: Chandra et al.\ (2023), p.~1.}
+\note{\textbf{Backup.} Go through the ``Asks'' row only. Then answer the question that somebody will have: the two inverses do not cancel out, because the storyteller aims at a belief and not at a reward.}
+\end{frame}
+
+\begin{frame}{Appendix: speakers plan for a listener's inference too}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{.40\linewidth}
+\centering
+\begin{tikzpicture}[scale=.9]
+\fill[robotBlue] (0,0) rectangle ++(.8,.8);
+\fill[robotBlue] (2.0,.4) circle (.42);
+\fill[goalGreen] (3.2,0) rectangle ++(.8,.8);
+\node[font=\large] at (2.0,1.6) {“the \textbf{blue} one”};
+\end{tikzpicture}
+\par\medskip
+{\small Which one does the speaker mean?}
+\par\medskip
+\uncover<2->{\begin{tikzpicture}[font=\footnotesize]
+  \fill[robotBlue!55] (0,0) rectangle (3.0,.42) node[midway,black]{square 60\%};
+  \fill[robotBlue!25] (3.0,0) rectangle (5.0,.42) node[midway,black]{circle 40\%};
+\end{tikzpicture}
+\par\smallskip
+{\footnotesize For the circle, “the circle” would have been clearer.}}
+\end{column}
+\begin{column}{.56\linewidth}
+\textbf{Rational Speech Acts} (Frank \& Goodman, 2012)\par\smallskip
+A listener asks why the speaker chose these words. A speaker chooses words with that listener in mind.
+\par\bigskip
+\uncover<2->{\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}ll@{}}
+\belief{\textbf{Speaker and listener}} & \teller{\textbf{Storyteller and viewer}}\\
+\midrule
+words & moves\\
+what did they mean? & what does the robot want?\\
+one inference & a \textbf{path} of beliefs over time\\
+\end{tabular}}
+\end{column}
+\end{columns}
+\credit{Comparison from Chandra et al.\ (2023), p.~2. Percentages: our calculation, standard model with $\alpha=1$ and equal priors.}
+\note{\textbf{Backup.} This slide is for the linguistics side of the session. Ask the question before you show the bars.
+
+A speaker who means the circle has a better word, ``circle''. A speaker who means the blue square has no single word that is unique. So ``blue'' points to the square a little more.
+
+The difference that the authors stress: a speaker usually aims at one inference. A storyteller aims at a whole sequence of beliefs, and may want some of them to be wrong for a while.}
+\end{frame}
+
+\begin{frame}{Appendix: whose actions does each character predict?}
+\begin{columns}[T,onlytextwidth]
+
+\begin{column}{0.50\textwidth}
+\centering
+\begin{tikzpicture}[
+  lvl/.style={draw, rounded corners=4pt, align=center, font=\footnotesize},
+]
+  \node[lvl, fill=robotBlue!10, draw=robotBlue, minimum width=6.3cm, minimum height=3.3cm] (r) at (0,0) {};
+  \node[font=\footnotesize\bfseries, robotBlue, anchor=north west] at (r.north west) {\ robot plans \dots};
+  \node[lvl, fill=cheeseGold!15, draw=cheeseGold, minimum width=5.5cm, minimum height=2.0cm] (c) at (0,-0.35) {};
+  \node[font=\footnotesize\bfseries, cheeseGold!70!black, anchor=north west] at (c.north west) {\ \dots\ around a cheese that plans \dots};
+  \node[lvl, fill=white, draw=gray, minimum width=3.0cm, minimum height=0.7cm] at (0,-0.65) {\dots\ around a \emph{random} robot};
+\end{tikzpicture}
+\\[0.3em]{\scriptsize two levels of theory of mind inside the planner}
+\end{column}
+
+\begin{column}{0.46\textwidth}
+The \cheese{cheese} plans its route assuming the robot moves at random.
+\par\bigskip
+The \robot{robot} plans its next move based on what it expects the cheese to do.
+\end{column}
+
+\end{columns}
+\figsource{Ullman et al.\ (2009). The seminar explored this kind of nested reasoning in the \texttt{memo} workshop.}
+\note{\textbf{Backup.} Two levels only. The robot models the cheese, and the cheese models a random robot. This stops the recursion.
+
+Check after 14 January that the \texttt{memo} session really covered this. If not, change the source line.}
+\end{frame}
+
+\begin{frame}{Appendix: beam search keeps the most promising partial scripts}
+\begin{columns}[T,onlytextwidth]
+
+\begin{column}{0.48\textwidth}
+\centering
+\begin{tikzpicture}[node distance=0.28cm]
+  \node[chainbox=4.7cm] (c) {\textbf{extend each kept script by one step}\\{\scriptsize all moves and outcomes}};
+  \node[chainbox=4.7cm, below=of c, fill=beliefPurple!12, draw=beliefPurple] (a) {\textbf{update the simulated viewer}\\{\scriptsize belief after every step so far}};
+  \node[chainbox=4.7cm, below=of a, fill=tellerTeal!12, draw=tellerTeal] (s) {\textbf{score the partial script}\\{\scriptsize add the new belief to the running total}};
+  \node[chainbox=4.7cm, below=of s] (k) {\textbf{keep the best}};
+  \foreach \u/\v in {c/a, a/s, s/k} \draw[chainarr] (\u) -- (\v);
+  \draw[chainarr, dashed] (k.west) -- ++(-0.35,0) |- node[pos=0.25, left, font=\scriptsize, align=right]{repeat\\15 steps} (c.west);
+\end{tikzpicture}
+\end{column}
+
+\begin{column}{0.48\textwidth}
+\begin{block}{\faSitemap\ Why not try everything?}
+\begin{itemize}\tightitem
+  \item each step: 5 robot moves $\times$ 5 cheese moves, plus outcomes
+  \item 15 steps give $25^{15}$ possible action strings before checking constraints or outcomes
+\end{itemize}
+{\scriptsize\color{black!65}Our rough count, not from the paper.}
+\end{block}
+\par\medskip
+\textbf{In practice:} 500 random settings. For most clips, only the single best script per setting survives each step (greedy search).
+\par\smallskip
+A clip takes a couple of minutes.
+
+\end{column}
+
+\end{columns}
+\credit{Settings and beam width: Chandra et al.\ (2023), SIGGRAPH version, section~3.}
+\note{\textbf{Backup.} The name ``beam search'' sounds bigger than it is. For most clips the beam has width 1. Only the flashbacks needed width 100.}
+\end{frame}
+
+\begin{frame}{Appendix: two ways to show a helpful robot}
+\begin{columns}[T,onlytextwidth]
+
+\begin{column}{0.48\textwidth}
+\begin{block}{\faWalking\ Naïve planning}
+\centering
+\begin{tikzpicture}[node distance=0.22cm]
+  \node[chainbox=4.8cm] (a) {random setting};
+  \node[chainbox=4.8cm, below=of a] (b) {random goals with the wanted attitude (for example ``helps'')};
+  \node[chainbox=4.8cm, below=of b] (c) {both characters follow their \alert{own best} policies};
+  \foreach \u/\v in {a/b, b/c} \draw[chainarr] (\u) -- (\v);
+\end{tikzpicture}
+\end{block}
+\end{column}
+
+\begin{column}{0.48\textwidth}
+\begin{block}{\faTheaterMasks\ Inverse inverse planning}
+\centering
+\begin{tikzpicture}[node distance=0.22cm]
+  \node[chainbox=4.8cm, fill=tellerTeal!12, draw=tellerTeal] (a) {setting chosen by the search};
+  \node[chainbox=4.8cm, below=of a, fill=tellerTeal!12, draw=tellerTeal] (b) {goals left open};
+  \node[chainbox=4.8cm, below=of b, fill=tellerTeal!12, draw=tellerTeal] (c) {moves chosen for the \belief{audience's belief}};
+  \foreach \u/\v in {a/b, b/c} \draw[chainarr] (\u) -- (\v);
+\end{tikzpicture}
+\end{block}
+\end{column}
+
+\end{columns}
+
+\slideendspace
+\par\medskip
+If the cheese already sits on its goal, even a helpful robot has little reason to intervene.
+
+\note{\textbf{Backup.} The baseline robot is a helper too. It just acts for itself and not for an audience.}
+\end{frame}
+
+\begin{frame}{Appendix: how much of the gain comes from choosing the setting?}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.47\linewidth}
+\begin{block}{The baseline}
+A helpful robot starts in a random scene. The cheese may already be on its goal tile.
+\end{block}
+\end{column}
+\begin{column}{.47\linewidth}
+\begin{block}{The storyteller}
+The storyteller can put the cheese where it needs help and show the robot stepping in.
+\end{block}
+\end{column}
+\end{columns}
+\par\bigskip
+\textbf{A test we would add (not in the paper)}\par\smallskip
+Give both methods the same starting positions and possible outcomes. Then compare how often viewers recognize helping.
+\note{\textbf{Backup.} The baseline gets a random scene, the storyteller picks its own. Part of the jump from 6 to 73 can come from this choice alone.
+
+Fair answer to an objection: choosing the setting is part of storytelling. We only say that the study does not separate the two effects.}
+\end{frame}
+
+\begin{frame}{Appendix: a scene where the cheese wants green}
+\centering
+\scenestill{irony}{siggraph_fig3e_still}
+\promptline{What does the robot think that the cheese wants?}
+\credit{Chandra et al.\ (2023), SIGGRAPH version, scene from Fig.~3E, CC BY 4.0. \playclip{irony}}
+\note{\textbf{Backup.} Say first that the cheese wants green. Then click to play the clip.}
+\end{frame}
+
+\begin{frame}{Appendix: dramatic irony depends on who knows what}
+\centering
+\includegraphics[width=.98\linewidth]{siggraph_fig3e_irony}
+\par\medskip
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.48\linewidth}
+\begin{block}{What we know}
+The cheese wants \green{green}. Every push toward pink hinders it.
+\end{block}
+\end{column}
+\begin{column}{.48\linewidth}
+\begin{block}{What the robot seems to believe}
+The cheese wants \pink{pink}. Then the same pushes would help.
+\end{block}
+\end{column}
+\end{columns}
+\par\medskip
+\textbf{Dramatic irony:} the audience knows something that a character in the story doesn't.
+\credit{Chandra et al.\ (2023), SIGGRAPH version, Fig.~3E, CC BY 4.0. The model scores both readings. It has no variable for the robot's mistaken belief.}
+\note{\textbf{Backup.} Give the definition first, then go back to the scene.
+
+The objective rewards three things: the viewer thinks the cheese wants green, the robot hinders if the goal is green, and the robot would be helping if the goal were pink.
+
+The false belief is our reading of the scene. The 30 explanations contain no variable for what the robot believes.}
+\end{frame}
 
 \begin{frame}{Appendix: the maths behind the slides}
 \small
@@ -1230,9 +1353,30 @@ A push onto pink supports helping if the model predicts that push more often for
 \figsource{Chandra et al.\ (2023), p.~2.}
 \end{frame}
 
+\begin{frame}{Appendix: two clips with rising and falling fortunes}
+\centering
+\bigskip
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.49\linewidth}
+\centering
+\clip{arc}{\kitchen[width=.98\linewidth]{siggraph_fig3f_still}}
+\par\smallskip
+\textbf{Kitchen:} the robot
+\end{column}
+\begin{column}{.49\linewidth}
+\centering
+\clip{stumble}{\includegraphics[height=.37\textheight]{fig4a_hopper.png}}
+\par\smallskip
+\textbf{Hill:} the hopper
+\end{column}
+\end{columns}
+\credit{Chandra et al.\ (2023), Fig.~4 and SIGGRAPH version, Fig.~3F, CC BY 4.0. \playclip[Kitchen]{arc}\quad\playclip[Hill]{stumble}}
+\note{\textbf{Backup.} Click once for the kitchen clip and again for the hill clip.}
+\end{frame}
+
 \begin{frame}{Appendix: how a character's fortunes change}
 \centering
-\clip{arc}{\includegraphics[width=.86\linewidth]{siggraph_fig3f_arc}}
+\includegraphics[width=.86\linewidth]{siggraph_fig3f_arc}
 \par\smallskip
 \begin{columns}[c,onlytextwidth]
 \begin{column}{.50\linewidth}
@@ -1243,52 +1387,10 @@ A push onto pink supports helping if the model predicts that push more often for
 \end{column}
 \begin{column}{.46\linewidth}
 \centering
-\clip{stumble}{\includegraphics[height=.36\textheight]{fig4c_stumble}}
+\includegraphics[height=.36\textheight]{fig4c_stumble}
 \end{column}
 \end{columns}
-\credit{Chandra et al.\ (2023), Fig.~4c and SIGGRAPH version, Fig.~3F, CC BY 4.0. \playclip[Arc]{arc}\enspace\playclip[Stumble]{stumble}}
-\end{frame}
-
-\begin{frame}{Appendix: the garden as the space of scripts}
-\begin{columns}[T,onlytextwidth]
-
-\begin{column}{0.48\textwidth}
-\centering
-\begin{tikzpicture}[
-  grow=down,
-  level distance=0.95cm,
-  level 1/.style={sibling distance=2.6cm},
-  level 2/.style={sibling distance=1.3cm},
-  level 3/.style={sibling distance=0.65cm},
-  every node/.style={circle, fill=gray!50, inner sep=1.6pt},
-  edge from parent/.style={draw, gray!60},
-  hot/.style={edge from parent/.style={draw, borgesRed, very thick}},
-  cold/.style={edge from parent/.style={draw, gray!60}},
-  on/.style={fill=borgesRed},
-]
-  \node[on] {}
-    child {node {} child {node {} child {node {}} child {node {}}} child {node {} child {node {}} child {node {}}}}
-    child[hot] {node[on] {}
-      child[cold] {node {} child {node {}} child {node {}}}
-      child {node[on] {} child[cold] {node {}} child {node[on] {}}}};
-\end{tikzpicture}
-\\[0.2em]{\scriptsize Ts'ui Pen takes \emph{every} branch.\\ The storyteller keeps \borges{one} script.}
-\end{column}
-
-\begin{column}{0.48\textwidth}
-\begin{block}{\faChessKnight\ The chess riddle}
-\begin{itemize}\tightitem
-  \item Albert: the novel is about time, but never uses the word
-  \item the reader must \alert{infer} the concept
-  \item Yu Tsun never sends the word ``Albert''
-\end{itemize}
-\end{block}
-\par\medskip
-A storyteller chooses one path for its effect on the audience.
-
-\end{column}
-
-\end{columns}
+\credit{Chandra et al.\ (2023), Fig.~4c and SIGGRAPH version, Fig.~3F, CC BY 4.0.}
 \end{frame}
 
 \begin{frame}{Appendix: earlier approaches to computer-generated stories}

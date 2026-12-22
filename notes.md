@@ -71,41 +71,78 @@ The reader's belief about Yu Tsun's goal changes over the story. Each step maps 
 4. Plot twists need a wrong belief first. Is a good twist a script that *maximizes* the KL-divergence at one time step?
 
 ## Talk outline
-Talk length and format: not stated on the seminar page. The slot is 90 minutes. The deck has 39 numbered slides before the appendix.
+Target: 40 minutes of talk, 20 minutes for each speaker. The discussion comes after that. The seminar page does not state the talk length, and the slot is 90 minutes.
+
+The deck has 42 slides in the talk and 20 slides in the appendix. The part dividers count, so the PowerPoint file and the PDF use the same numbers.
 
 Every part answers one question. The roadmap slide lists the questions, each divider repeats it, and the conclusion slide answers them.
 
 Speaker 1 = opening and parts 1-3. Speaker 2 = parts 4-6. The times below come from the speaker notes. They are estimates. Nobody rehearsed them yet.
 
-| Part | Slides | Minutes |
-|---|---|---|
-| 0. Opening: vote on the blocking robot, two goals, changing beliefs, roadmap | 2-5 | 5 |
-| 1. Three kinds of planning, plus Rational Speech Acts | 6-11 | 8 |
-| 2. The viewer: kitchen, nested predictions, 30 explanations, update | 12-15 | 5.5 |
-| 3. The storyteller: script, score, search, baseline, two model predictions, hindering | 16-22 | 9 |
-| 4. The evidence: experiment 1, role of the setting, mime | 23-27 | 7 |
-| 5. Story devices and Borges: twist, irony, flashback, the story, the mapping | 28-35 | 11.5 |
-| 6. Assessment: shown and open, timing of recognition, conclusion, discussion | 36-39 | 4 + discussion |
+"Clock" is the time of the speaker at the end of the part. Each divider counts as 15 seconds.
 
-The full deck needs about 50 minutes without discussion.
+| Part | Slides | Minutes | Clock |
+|---|---|---|---|
+| **Speaker 1** | | | |
+| 0. Opening: vote on the blocking robot, two goals, changing beliefs, roadmap | 1-5 | 4 | 4:00 |
+| 1. Three kinds of planning | 6-8 | 3.75 | 7:45 |
+| 2. The viewer: kitchen, 30 explanations, update | 9-12 | 4.25 | 12:00 |
+| 3. The storyteller: script, score, scenes 1 to 3 | 13-21 | 7.25 | 19:15 |
+| **Speaker 2** | | | |
+| 4. The evidence: experiment 1, mime | 22-27 | 5.5 | 5:30 |
+| 5. Story devices and Borges: twist, flashback, the story, the mapping | 28-37 | 9.75 | 15:15 |
+| 6. Assessment: shown and open, timing of recognition, conclusion | 38-41 | 4 | 19:15 |
+| Discussion | 42 | open | |
 
-### Cut plan
-Each step includes the cuts of the step before.
+The sum is 38.5 minutes. The rest is a reserve for questions from the room.
 
-| Target | Skip these slides | Result |
-|---|---|---|
-| 40 min | 9, 10, 13, 16, 18, 19, 29, 36 | about 41 min |
-| 30 min | also 3, 4, 14, 17, 25, 26, 27, 28 | about 31 min |
-| 20 min | also 6, 11, 15, 20, 32, 33, 35 | about 21 min |
+### If you run late
+- Speaker 1: skip 3 (45 s) and 17 (1 min). If the clock shows more than 9:00 after slide 8, also skip 12 (75 s).
+- Speaker 2: skip 37 (75 s), then 30 (45 s).
+- Never cut 2, 20, 21, 24, 36 and 40: the vote, the third scene, its answer, the main result, the Borges link and the main criticism.
 
-- Never cut 2, 22, 24, 34 and 37: the vote, its answer, the main result, the Borges link and the main criticism.
-- For the 20-minute version, tell the murder and the newspaper report in two sentences before slide 34.
+### Backup slides from the longer version
+These slides moved to the appendix. Use them if a question asks for them.
+
+| Slide | Topic |
+|---|---|
+| 43 | the three kinds of planning side by side |
+| 44 | Do the two inverses cancel out? |
+| 45 | Rational Speech Acts |
+| 46 | nested predictions of robot and cheese |
+| 47 | beam search |
+| 48 | baseline and optimized method side by side |
+| 49 | role of the setting, and the test that we would add |
+| 50-51 | dramatic irony, with clip |
+
+The tree of forking paths moved from the appendix to slide 34. It explains the title of the Borges story and shows what the search does. The chess riddle is no longer on a slide: Albert says that the novel is about time but never uses the word. In the same way, Yu Tsun never sends the word "Albert".
 
 ### Clips
-Run `python get-clips.py` in `slides/` once on the presentation computer. Then click a figure or "Play clip". The clips have no sound. If a clip does not open, the frames on the slide tell the same scene.
+Present from `slides/main.pptx`. The videos are inside that file. The clips have no sound.
+
+Each important clip has its own slide. The next slide explains it.
+
+| Slide | Clip | Length |
+|---|---|---|
+| 2 | opening scene | 9 s |
+| 16 | scene 1: helping, baseline | 7 s |
+| 18 | scene 2: helping, optimized | 10 s |
+| 20 | scene 3: hindering, optimized | 8 s |
+| 25 | mime alone | 16 s |
+| 26 | mime next to the two honest robots | 40 s |
+| 29 | scene 4: plot twist | 10 s |
+| 31 | scene 5: two flashbacks | 6 s each |
+| 50 | appendix: irony | 17 s |
+| 56 | appendix: narrative arc and stumble | 16 s and 17 s |
+
+- One click of the clicker starts the clip. On slides 31 and 56, the second click starts the second clip.
+- The next click goes on, also while the clip plays. Wait for the end of the clip.
+- To pause a clip or to play it again, click on the video with the mouse.
+
+The PDF is the backup. There, a click on the still or on "Play clip" opens the file in `slides/video/`.
 
 ### Likely questions
-- **Why is hindering ahead at first on slide 20?** The paper does not explain it. Our guess: before the robot reaches green, its walk still fits a hindering robot.
+- **Why is hindering ahead at first on slide 17?** The paper does not explain it. Our guess: before the robot reaches green, its walk still fits a hindering robot.
 - **Why does the time axis go to 30 or 60 if T = 15?** The released code plots one point per character move, so two per turn. The number of turns differs between figures. The paper does not explain it.
 - **Which parameters did they use?** β = 2, discount 0.99, move cost 1, stay cost 0.1, goal reward 1. From the SIGGRAPH version and the code.
 - **Why does the code have more than 30 hypotheses?** The SIGGRAPH version adds hypotheses for characters that act at random. Its score also rewards scripts in which both characters look rational (section 3.2). The CogSci paper leaves this out.
@@ -124,8 +161,8 @@ Run `python get-clips.py` in `slides/` once on the presentation computer. Then c
 - [ ] Ask organizer for talk length and format.
 - [ ] Watch all clips in `slides/video/`. The text on the slides comes from the papers and from sampled frames.
 - [x] Re-read Borges and map it to the paper.
-- [x] Pick 2–3 short passages for slides (31, 32).
+- [x] Pick 2–3 short passages for slides (33, 34).
 - [ ] Refine the discussion questions.
 - [ ] Rehearse with a clock and correct the time table.
 - [ ] Find the translator of the Borges PDF. The PDF names none.
-- [ ] After 14 January: check that the `memo` session covered nested reasoning (source line on slide 13).
+- [ ] After 14 January: check that the `memo` session covered nested reasoning (source line on slide 46).

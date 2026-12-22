@@ -16,3 +16,5 @@ slides/anim/*.log
 slides/anim/*.dvi
 slides/video/
 slides/main-notes.pdf
+slides/*.pptx
+slides/~$*
