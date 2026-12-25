@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inverse Inverse Planning Playground</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='6' width='24' height='20' rx='4' fill='%23f6c414'/%3E%3Ccircle cx='11' cy='13' r='3' fill='%23c98d06'/%3E%3Ccircle cx='21' cy='19' r='4' fill='%23c98d06'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Inverse inverse planning</h1>
+  <nav role="tablist" aria-label="Labs">
+    <button role="tab" type="button" id="tab-kitchen" data-tab="kitchen" aria-controls="kitchen" aria-selected="true">Kitchen</button>
+    <button role="tab" type="button" id="tab-exam" data-tab="exam" aria-controls="exam" aria-selected="false" tabindex="-1" disabled title="Ready when the audience model is solved">Experiment 1</button>
+    <button role="tab" type="button" id="tab-hill" data-tab="hill" aria-controls="hill" aria-selected="false" tabindex="-1">Hill and mime</button>
+    <button role="tab" type="button" id="tab-spy" data-tab="spy" aria-controls="spy" aria-selected="false" tabindex="-1">Spy story</button>
+  </nav>
+  <p id="status" role="status" hidden></p>
+</header>
+<main>
+  <section id="kitchen" class="lab" role="tabpanel" aria-labelledby="tab-kitchen"></section>
+  <section id="exam" class="lab" role="tabpanel" aria-labelledby="tab-exam" hidden></section>
+  <section id="hill" class="lab" role="tabpanel" aria-labelledby="tab-hill" hidden></section>
+  <section id="spy" class="lab spy" role="tabpanel" aria-labelledby="tab-spy" hidden></section>
+</main>
+<footer>Model: Chandra, Li, Tenenbaum and Ragan-Kelley (2023), “Storytelling as Inverse Inverse Planning”. The kitchen uses the maze, costs, β = 2 and γ = 0.99 of the authors’ code.</footer>
+<script src="vendor/three.min.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/hill.js"></script>
+<script src="js/hill-data.js"></script>
+<script src="js/tracks-data.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/solver.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/kitchen.js"></script>
+<script src="js/search.js"></script>
+<script src="js/exam.js"></script>
+<script src="js/hillview.js"></script>
+<script src="js/spy.js"></script>
+<script>
+  'use strict';
+  const BUILD = { exam: App.buildExam, hill: App.buildHill, spy: App.buildSpy }, views = {};
+  let tab = 'kitchen', ready = false;
+  function openTab(id) {
+    if (id === tab || !document.getElementById(id)) return;
+    if (views[tab]) views[tab].leave();
+    tab = id;
+    $$('.lab').forEach(s => { s.hidden = s.id !== id; });
+    $$('[role=tab]').forEach(b => { const on = b.dataset.tab === id; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+    if (!views[id]) views[id] = BUILD[id]($('#' + id));
+    views[id].enter();
+    history.replaceState(null, '', '#' + id);
+    scrollTo(0, 0);
+  }
+  views.kitchen = { enter() { App.stage.mount(App.kitchen.el.stage); if (ready) App.kitchen.go(App.kitchen.cur); }, leave() { App.kitchen.stop(); tip.hide(); } };
+  // The hill and the spy story do not need the kitchen model, so their tabs work at once.
+  $$('[role=tab]').forEach(b => { b.onclick = () => openTab(b.dataset.tab); });
+  arrowKeys($('[role=tablist]'));
+  const wanted = location.hash.slice(1);
+  App.startKitchen($('#kitchen'), $('#status')).then(() => {
+    ready = true;
+    $('#tab-exam').disabled = false; $('#tab-exam').removeAttribute('title');
+    if (wanted === 'exam' && tab === 'kitchen') openTab('exam');
+  }).catch(e => console.error(e));
+  if (wanted !== 'exam') openTab(wanted);
+</script>
+</body>
+</html>

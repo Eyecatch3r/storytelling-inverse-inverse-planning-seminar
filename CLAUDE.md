@@ -25,3 +25,4 @@
 - `slides/get-clips.py` — downloads the authors' videos and cuts the clips into `slides/video/` (git-ignored). Each important clip has its own scene slide (`\clip{name}{still}` in `main.tex`), and the next slide explains it.
 - `slides/build-pptx.py` — converts `main.pdf` into `main.pptx` (native text and shapes, embedded videos, speaker notes from `main.tex`). `main.pptx` is git-ignored because it contains the videos. A new run overwrites edits made in PowerPoint.
 - `slides/anim/` — older drawn hindering example. The deck no longer uses it.
+- `playground/` — interactive page for our own understanding (not part of the talk). Open `playground/index.html`. Details in `playground/README.md`.
