@@ -120,6 +120,8 @@ The tree of forking paths moved from the appendix to slide 34. It explains the t
 ### Clips
 Present from `slides/main.pptx`. The videos are inside that file. The clips have no sound.
 
+Each slide has speaker notes. Presenter View shows them on the second screen (Alt+F5 opens it on one screen for practice). The first line gives the speaker, the time and the clock at the end of the slide. Text in [brackets] is an action, and the other text is what you say. The source is `\note{...}` in `slides/main.tex`.
+
 Each important clip has its own slide. The next slide explains it.
 
 | Slide | Clip | Length |

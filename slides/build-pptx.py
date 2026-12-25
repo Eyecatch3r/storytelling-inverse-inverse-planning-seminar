@@ -737,8 +737,16 @@ def read_notes():
     tex, out = (HERE / "main.tex").read_text(encoding="utf8"), {}
     for body in tex.split("\\begin{frame}")[1:]:
         body = body.split("\\end{frame}")[0]
-        if body.startswith("{") and "\\note{" in body:
-            out[norm(plain(balanced(body, 0)))] = plain(balanced(body, body.index("\\note{") + 5))
+        if "\\note{" not in body or "\\thesection" in body:   # the dividers come below
+            continue
+        title = "" if "\\titlepage" in body else plain(balanced(body, 0))
+        out[norm(title)] = plain(balanced(body, body.index("\\note{") + 5))
+    talk, mark = tex.split("\\appendix")[0], "\\renewcommand{\\partnote}"
+    for n, part in enumerate(re.split(r"(?m)^(?=\\section\{)", talk)[1:], 1):
+        before = talk[:talk.index(part)]
+        if mark in before[before.rfind("\\end{frame}"):]:
+            name = plain(balanced(part, part.index("{")))
+            out[norm(f"Part {n}: {name}")] = plain(balanced(before, before.rindex(mark) + len(mark)))
     return out
 
 
@@ -871,7 +879,7 @@ def build_slide(prs, fr, notes):
     if out:
         print("Leaves the slide on click:", title, out)
     timing(slide, moves, list(videos.values()))
-    note = notes.get(norm(title)) or ("Speaker 2 takes over here." if title == "Part 4: The evidence" else "")
+    note = notes.get(norm(title))
     if note:
         slide.notes_slide.notes_text_frame.text = note
     return title
