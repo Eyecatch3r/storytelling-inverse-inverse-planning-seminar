@@ -32,6 +32,13 @@ for (const [name, k] of [['flashHelp', 'help'], ['flashHinder', 'hinder']]) {
   const end = best(name, 4), last = E.applyTurn(model, end, E.FLASH);
   assert(E.summary(last.b2).align[k] > 0.8 && E.cheeseOf(last.s) !== E.cheeseOf(end.s), name);
 }
+// With `clear`, the characters do something, and the audience still believes the right thing.
+for (const [name, k] of [['help', 'help'], ['hinder', 'hinder'], ['twist', 'hinder']]) {
+  let top = null; const r = E.rng(1);
+  for (let i = 0; i < 100; i++) { const e = E.search(model, E.randomState(r, false), name, 12, 1, true); if (!top || e.score > top.score) top = e; }
+  const path = E.pathOf(top), idle = path.filter(n => n.turn.ca === E.STAY && n.turn.ra === E.STAY).length;
+  assert(idle <= 2 && E.summary(top.b).align[k] > 0.9, name + ' must be clear and active');
+}
 console.log('kitchen: ok');
 
 const data = path.join(__dirname, 'js', 'hill-data.js');

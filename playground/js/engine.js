@@ -276,6 +276,36 @@ function engineFactory(root) {
     for (let n = node; n && n.turn && den < 5; n = n.parent) if (n.turn.ca !== STAY && n.turn.ca != null) { den++; if (n.turn.ok) num++; }
     return den >= 5 ? -Math.abs((num + 1) / (den + 2) - 0.6) : 0;
   }
+  /* Our addition, off by default: keep the characters in character.
+     The authors' score is a sum of beliefs. When the audience is sure, a turn in which nothing happens
+     gets full marks, so many of their best scripts end with two characters that stand still. */
+  const CLEAR = { regret: 0.2, idle: 0.3, slips: 1, luck: 3 };
+  /** How far action `a` is from the best action, for the rational minds that the audience believes in (0 = best). */
+  function regret(model, s, who, a, b) {
+    const L = model.likelihoods(s, who), n = hyps.length;
+    let z = 0, m = 0;
+    for (const i of M.rat) {
+      if (b[i] < 1e-4) continue;
+      let top = 0;
+      for (let k = 0; k < 5; k++) top = Math.max(top, L[k * n + i]);
+      z += b[i] * Math.log(top / L[a * n + i]); m += b[i];
+    }
+    return m ? z / m : 0;
+  }
+  /** Penalty for one turn: actions that do not fit the believed minds, an idle turn, a second slip in a row. */
+  function clearTurn(model, node) {
+    const { ca, ok, ra } = node.turn;
+    if (ca == null) return 0;
+    const odd = regret(model, node.parent.s, 'cheese', ca, node.b) + regret(model, node.mid, 'robot', ra, node.b);
+    const before = node.parent.turn;
+    return -CLEAR.regret * odd - (ca === STAY && ra === STAY ? CLEAR.idle : 0) - (!ok && before && !before.ok ? CLEAR.slips : 0);
+  }
+  /** Stronger than `luck`: it starts with the first step and counts all steps, but only bad luck costs points. */
+  function clearLuck(node) {
+    let den = 0, num = 0;
+    for (let n = node; n.turn; n = n.parent) if (n.turn.ca !== STAY && n.turn.ca != null) { den++; if (n.turn.ok) num++; }
+    return -CLEAR.luck * Math.max(0, P_OK - (num + 2 * P_OK) / (den + 2));
+  }
   const rootNode = (s, b) => ({ s, b: b || uniform(), parent: null, turn: null, depth: 0, sum: 0, score: 0, terms: null, show: null });
 
   function applyTurn(model, node, turn) {
@@ -287,7 +317,7 @@ function engineFactory(root) {
   }
 
   /** All children of a node: cheese action x luck x robot action (45 turns), plus falling tables. */
-  function expand(model, node, name, horizon) {
+  function expand(model, node, name, horizon, clear) {
     const obj = objectives[name], end = horizon * 2, out = [];
     const t = tableOf(node.s), n = hyps.length;
     const Lc = model.likelihoods(node.s, 'cheese');
@@ -307,8 +337,10 @@ function engineFactory(root) {
         const lined = (cheeseOf(f.s) !== cheeseOf(s) ? 10 : 0) - 0.2 * (Math.abs(ay - by) + Math.abs(ax - bx - 1));
         extra = mass(f.b1, M.rat) + mass(f.b2, M.rat) + obj.weight * (obj.goal(f.b1) + obj.goal(f.b2)) + FINALE * obj.goal(f.b2) + lined;
       }
-      child.luck = luck(child);
-      child.terms = { goal: obj.weight * (g1 + g2), rational: r1 + r2 };
+      const style = clear ? clearTurn(model, child) : 0;
+      child.sum += style;
+      child.luck = clear ? clearLuck(child) : luck(child);
+      child.terms = { goal: obj.weight * (g1 + g2), rational: r1 + r2, style };
       child.score = child.sum + child.luck + extra;
       child.show = (obj.show || obj.goal)(b2, i + 1, end, s, model);
       out.push(child);
@@ -336,9 +368,9 @@ function engineFactory(root) {
     return post;
   }
   /** One level of beam search: expand all, sort by score, keep the best `width`. */
-  function beamLevel(model, beam, name, horizon, width) {
+  function beamLevel(model, beam, name, horizon, width, clear) {
     const all = [];
-    for (const node of beam) for (const c of expand(model, node, name, horizon)) all.push(c);
+    for (const node of beam) for (const c of expand(model, node, name, horizon, clear)) all.push(c);
     all.sort((x, y) => y.score - x.score);
     const seen = new Set(), kept = [];
     for (const c of all) {
@@ -350,9 +382,9 @@ function engineFactory(root) {
     }
     return { all, kept };
   }
-  function search(model, s0, name, horizon, width) {
+  function search(model, s0, name, horizon, width, clear) {
     let beam = [rootNode(s0)];
-    for (let t = 0; t < horizon; t++) beam = beamLevel(model, beam, name, horizon, width).kept;
+    for (let t = 0; t < horizon; t++) beam = beamLevel(model, beam, name, horizon, width, clear).kept;
     return beam[0];
   }
   const pathOf = node => { const p = []; for (let n = node; n.parent; n = n.parent) p.push(n); return p.reverse(); };

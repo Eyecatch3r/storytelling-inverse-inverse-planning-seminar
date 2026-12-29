@@ -16,7 +16,7 @@
     flashHinder: ['Flashback: hinder', 'hinder', 'f(σ) = f<sub>hinder</sub>(c(σ))', 'The same push to the right. Find an earlier story that makes it an attack.', 'belief “hinders”'],
   };
   App.STORIES = STORIES;
-  let name = 'help', width = 4, horizon = 12, castN = 200;
+  let name = 'help', width = 4, horizon = 12, castN = 200, clear = true;
 
   App.buildSearch = (driver, K) => {
     const { model, COLORS } = K;
@@ -33,6 +33,7 @@
       h('div.sliders', null,
         slider('Beam width', 1, 12, width, v => v === 1 ? '1 script' : v + ' scripts', v => { width = v; }),
         slider('Length', 4, 20, horizon, v => v + ' turns', v => { horizon = v; })),
+      h('label.check', null, h('input', { type: 'checkbox', checked: clear, onchange: e => { clear = e.target.checked; restart(); } }), 'Keep the characters in character (our addition). Without it, you see the score of the paper: when the audience is sure, standing still is enough.'),
       h('div.row', null,
         el.step = h('button.second', { type: 'button', onclick: () => level(true) }, icon(ICONS.step), 'One level'),
         el.run = h('button.second', { type: 'button', onclick: runAll }, icon(ICONS.play), 'Search this scene'),
@@ -61,7 +62,7 @@
     async function level(slow) {
       const my = run;
       busy = true; buttons();
-      const parents = beam.length, res = E.beamLevel(model, beam, name, horizon, width);
+      const parents = beam.length, res = E.beamLevel(model, beam, name, horizon, width, clear);
       const lv = { ...res, phase: 0 };
       levels.push(lv);
       const ms = slow ? 520 : 130 / K.speed, live = fn => t => { if (my === run) { anim = t; fn && fn(t); draw(); } };
@@ -96,7 +97,11 @@
     }
     async function show() {
       const my = run, flash = E.objectives[name].flash;
-      const list = K.framesOf(winner, flash ? E.FLASH : null);
+      // The story is over when both characters only stay. Do not play these turns.
+      let end = winner;
+      const idle = n => n.turn.ca === E.STAY && n.turn.ra === E.STAY;
+      if (clear && !flash) while (end.depth > 1 && idle(end) && idle(end.parent)) end = end.parent;
+      const list = K.framesOf(end, flash ? E.FLASH : null);
       K.load(list); // the tree stays, because only a new scene resets it
       if (flash) {
         K.go(list.length - 2);
@@ -117,7 +122,7 @@
       cast = { scores: [], best: null };
       const w = name.startsWith('flash') ? Math.max(3, width) : 1;
       for (let i = 0; i < castN; i++) {
-        const s0 = E.randomState(rand, model.hasTable && name !== 'arc' && rand() < 0.6), end = E.search(model, s0, name, horizon, w);
+        const s0 = E.randomState(rand, model.hasTable && name !== 'arc' && rand() < 0.6), end = E.search(model, s0, name, horizon, w, clear);
         cast.scores.push(end.score);
         if (!cast.best || end.score > cast.best.score) { cast.best = end; cast.s0 = s0; K.peek(E.rootNode(s0)); }
         if (i % 4 === 3) { say(`Scene ${i + 1} of ${castN}. Each scene gets its own search. Best score: ${cast.best.score.toFixed(1)}.`); draw(); await new Promise(r => setTimeout(r, 16)); if (my !== run) return K.unpeek(); }
@@ -196,7 +201,7 @@
       if (!best) return tip.hide();
       tip.show(e.clientX, e.clientY, h('b', null, `Turn ${best.depth}: ${turnText(best.turn)}`),
         h('span', null, `Score ${best.score.toFixed(2)}${best.kept ? ' (kept)' : ' (pruned)'}`),
-        h('span.dim', null, `this turn: story ${best.terms.goal.toFixed(2)} + characters look rational ${best.terms.rational.toFixed(2)}${best.luck ? ` ; luck ${num(best.luck)}` : ''}`));
+        h('span.dim', null, `this turn: story ${best.terms.goal.toFixed(2)} + characters look rational ${best.terms.rational.toFixed(2)}${best.terms.style ? ` ; out of character ${num(best.terms.style)}` : ''}${best.luck ? ` ; luck ${num(best.luck)}` : ''}`));
     };
     el.canvas.onpointerleave = () => { tip.hide(); if (hover) { hover = null; K.unpeek(); draw(); } };
     new ResizeObserver(draw).observe(el.canvas);

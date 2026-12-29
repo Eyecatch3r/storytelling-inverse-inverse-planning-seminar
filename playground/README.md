@@ -15,6 +15,7 @@ To start it, double-click `index.html`. It needs no server and no internet.
 
 - **Kitchen:** the page computes everything live. The maze, costs, β, γ, hypotheses and most objectives come from the authors' code. For 1506 states of one mind, our Q-values differ from their Python by at most 0.000005 (12 iterations).
 - **Changes in the search:** we use 200 random scenes, not 500. The two flashback goals have a stronger weight on the last push, because our beam is narrower.
+- **Characters in character (our addition, on by default in the storyteller):** the authors' score only adds beliefs. When the audience is sure, a turn in which nothing happens gets full marks, so their best scripts often end with two characters that stand still. We subtract points for actions that do not fit the believed minds, for turns without any action, and for repeated slips. Remove the check mark to see the score of the paper. Experiment 1 always uses the score of the paper.
 - **Hill:** the physics and the trained controllers come from the authors. We optimize the mime with Adam and a weight of 60, not with their settings. The sharpness of the viewer's eye is a dummy value.
 - **Spy story:** all probabilities are dummy values, set by hand.
 
