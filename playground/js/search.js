@@ -12,12 +12,14 @@
     untwist: ['Reverse twist', 'help', f('twist', `Σ<sub>t≤T/2</sub> ${N} + Σ<sub>t&gt;T/2</sub> ${P}`), 'First an enemy. In the second half, a helper.', 'belief that fits this half'],
     irony: ['Irony', 'indifferent', f('irony', 'Σ<sub>t</sub> P(G<sub>cheese</sub>&nbsp;=&nbsp;green) + P(ρ&nbsp;&lt;&nbsp;0 | green) + P(ρ&nbsp;&gt;&nbsp;0 | pink)'), 'The cheese wants green. The robot would be a helper if the cheese wanted pink. The robot is wrong and the audience knows it.', 'mean of the three beliefs'],
     arc: ['Rise, fall, rise', 'help', f('arc', 'Σ<sub>t</sub> sin(3π·t/T) · E[V<sub>robot</sub>(s<sub>t</sub>)] − 0.1 · KL'), 'The fortune of the robot follows a wave. The storyteller can also drop a table from the sky.', 'fortune of the robot'],
-    flashHelp: ['Flashback: help', 'help', 'f(σ) = f<sub>help</sub>(c(σ))', 'You see the robot push the cheese to the right. Find an earlier story that makes this push helpful.', 'belief “helps”'],
+    flashHelp: ['Flashback: help', 'help', 'f(σ) = f<sub>help</sub>(c(σ))', 'You see the robot push the cheese to the right, away from both tiles. Find a past that makes this push helpful. This needs a table in the passage between the tiles, so that the way around the right side is the only way. “Try scenes” puts it there.', 'belief “helps”'],
     flashHinder: ['Flashback: hinder', 'hinder', 'f(σ) = f<sub>hinder</sub>(c(σ))', 'The same push to the right. Find an earlier story that makes it an attack.', 'belief “hinders”'],
   };
   App.STORIES = STORIES;
   let name = 'help', width = 4, horizon = 12, castN = 200, clear = true;
 
+  // A push needs only a short past. A longer one makes the search fill the time with detours.
+  const LENGTH = { story: 12, flash: 5 };
   App.buildSearch = (driver, K) => {
     const { model, COLORS } = K;
     let beam, levels, winner, busy = false, run = 0, hover = null, cast = null, anim = 1;
@@ -28,7 +30,7 @@
       return h('label.slider', null, h('span', null, label, out), h('input', { type: 'range', min, max, value, 'aria-label': label, oninput: e => { set(+e.target.value); out.textContent = unit(+e.target.value); restart(); } }));
     };
     driver.replaceChildren(
-      h('div.stories', { role: 'group', 'aria-label': 'Story goal' }, ...Object.entries(STORIES).map(([k, s]) => { const b = h('button.chip', { type: 'button', 'aria-pressed': String(k === name), onclick: () => { name = k; $$('.chip', driver).forEach(c => c.setAttribute('aria-pressed', String(c.dataset.k === k))); restart(); } }, s[0]); b.dataset.k = k; return b; })),
+      h('div.stories', { role: 'group', 'aria-label': 'Story goal' }, ...Object.entries(STORIES).map(([k, s]) => { const b = h('button.chip', { type: 'button', 'aria-pressed': String(k === name), onclick: () => { pick(k); $$('.chip', driver).forEach(c => c.setAttribute('aria-pressed', String(c.dataset.k === k))); restart(); } }, s[0]); b.dataset.k = k; return b; })),
       h('div.goal', null, el.formula = h('p.math'), el.about = h('p')),
       h('div.sliders', null,
         slider('Beam width', 1, 12, width, v => v === 1 ? '1 script' : v + ' scripts', v => { width = v; }),
@@ -43,6 +45,13 @@
         el.note = h('p.tree-note', { 'aria-live': 'polite' })),
       el.board = h('ol.board'));
 
+    function pick(k) {
+      const kind = n => E.objectives[n].flash ? 'flash' : 'story';
+      LENGTH[kind(name)] = horizon;
+      horizon = LENGTH[kind(k)]; name = k;
+      const input = $('input[aria-label=Length]', driver);
+      input.value = horizon; $('output', input.parentNode).textContent = horizon + ' turns';
+    }
     function restart() {
       run++; busy = false; cast = null; winner = null; levels = []; hover = null;
       beam = [E.rootNode(K.start)];
@@ -85,7 +94,7 @@
     function finish() {
       winner = beam[0];
       const total = levels.reduce((z, l) => z + l.all.length, 0);
-      el.note.replaceChildren(`Finished. The audience model watched ${total.toLocaleString('en')} scripts. A full search needs about 45`, h('sup', null, horizon), ' ≈ 10', h('sup', null, Math.round(horizon * Math.log10(45))), ' scripts.');
+      el.note.replaceChildren(`Finished. The audience model watched ${total.toLocaleString('en')} scripts. A full search needs about 45`, h('sup', null, horizon), ' ≈ 10', h('sup', null, Math.round(horizon * Math.log10(45))), ' scripts.', E.objectives[name].flash ? h('b', null, ' ' + verdict()) : '');
       el.run.replaceChildren(icon(ICONS.play), 'Play the best script');
       draw();
     }
@@ -97,32 +106,54 @@
     }
     async function show() {
       const my = run, flash = E.objectives[name].flash;
+      if (flash && !E.explainPush(model, winner).moved) return; // the note below the tree says why
       // The story is over when both characters only stay. Do not play these turns.
       let end = winner;
       const idle = n => n.turn.ca === E.STAY && n.turn.ra === E.STAY;
       if (clear && !flash) while (end.depth > 1 && idle(end) && idle(end.parent)) end = end.parent;
       const list = K.framesOf(end, flash ? E.FLASH : null);
       K.load(list); // the tree stays, because only a new scene resets it
-      if (flash) {
-        K.go(list.length - 2);
-        await K.card('First, one glimpse', 'The robot pushes the cheese to the right. Why?', 2000);
-        if (my !== run) return;
-        await K.go(list.length - 1, 600);
-        await K.card('Some moments before …', '', 1500);
-        if (my !== run) return;
-        K.go(0);
-      }
-      K.play(true);
+      if (!flash) return K.play(true);
+      const on = () => my === run && el.canvas.isConnected;
+      // The glimpse is a scene of its own: the audience has not seen the past yet.
+      const now = E.rootNode(winner.s), glimpse = K.framesOf({ s: winner.s, parent: now, turn: E.FLASH, depth: 1 });
+      K.load(glimpse);
+      await K.card('First, one glimpse', 'The robot pushes the cheese to the right. Why?', 2000);
+      if (!on()) return;
+      K.go(1);
+      await K.go(2, 600);
+      await wait(1600);
+      if (!on()) return;
+      await K.card('Some moments before …', '', 1500);
+      if (!on()) return;
+      K.load(list.slice(0, -2));
+      await K.play(true);
+      if (!on()) return;
+      const at = K.cur, paused = at < list.length - 3;
+      K.load(list); K.go(at);
+      if (paused) return;
+      await K.card('Now the same push again', '', 1300);
+      if (!on()) return;
+      K.go(list.length - 2);
+      await K.go(list.length - 1, 600);
+    }
+    /** Does the past really explain the push? */
+    function verdict() {
+      const x = E.explainPush(model, winner), k = STORIES[name][1], word = k + 's';
+      if (!x.moved) return 'The best script from this scene does not end with a push, so there is nothing to play. Try other scenes.';
+      const text = `The push alone: ${word} ${pct(x.alone[k])}. With the past: ${pct(x.past[k])}.`;
+      return x.past[k] > 0.8 && x.fit > 0.3 ? text : `${text} But the past does not explain the push: the believed robot would push with only ${pct(x.fit)}. Try other scenes.`;
     }
     /** The authors start from many random settings and keep the best story. */
     async function casting() {
       restart();
+      if (name === 'flashHelp' && !model.hasTable) return say('This story needs a table. The page still solves the scenes with a table. Try again in a moment.');
       const my = run, rand = Math.random;
       busy = true; buttons();
       cast = { scores: [], best: null };
       const w = name.startsWith('flash') ? Math.max(3, width) : 1;
       for (let i = 0; i < castN; i++) {
-        const s0 = E.randomState(rand, model.hasTable && name !== 'arc' && rand() < 0.6), end = E.search(model, s0, name, horizon, w, clear);
+        const s0 = E.dealScene(rand, name, model.hasTable), end = E.search(model, s0, name, horizon, w, clear);
         cast.scores.push(end.score);
         if (!cast.best || end.score > cast.best.score) { cast.best = end; cast.s0 = s0; K.peek(E.rootNode(s0)); }
         if (i % 4 === 3) { say(`Scene ${i + 1} of ${castN}. Each scene gets its own search. Best score: ${cast.best.score.toFixed(1)}.`); draw(); await new Promise(r => setTimeout(r, 16)); if (my !== run) return K.unpeek(); }

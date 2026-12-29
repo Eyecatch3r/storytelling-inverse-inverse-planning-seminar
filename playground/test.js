@@ -39,6 +39,14 @@ for (const [name, k] of [['help', 'help'], ['hinder', 'hinder'], ['twist', 'hind
   const path = E.pathOf(top), idle = path.filter(n => n.turn.ca === E.STAY && n.turn.ra === E.STAY).length;
   assert(idle <= 2 && E.summary(top.b).align[k] > 0.9, name + ' must be clear and active');
 }
+// A good flashback explains the push: the believed robot really wants to push.
+{
+  let top = null; const r = E.rng(1);
+  for (let i = 0; i < 150; i++) { const e = E.search(model, E.dealScene(r, 'flashHinder', false), 'flashHinder', 5, 4, true); if (!top || e.score > top.score) top = e; }
+  const x = E.explainPush(model, top);
+  assert(x.moved && x.past.hinder > 0.9 && x.fit > 0.5, 'the past must explain the push');
+  for (let i = 0; i < 50; i++) { const [tx, ty] = E.cells[E.tableOf(E.dealScene(r, 'flashHelp', true))]; assert(tx === 1 && ty > 1 && ty < 5); }
+}
 console.log('kitchen: ok');
 
 const data = path.join(__dirname, 'js', 'hill-data.js');

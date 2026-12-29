@@ -279,7 +279,7 @@ function engineFactory(root) {
   /* Our addition, off by default: keep the characters in character.
      The authors' score is a sum of beliefs. When the audience is sure, a turn in which nothing happens
      gets full marks, so many of their best scripts end with two characters that stand still. */
-  const CLEAR = { regret: 0.2, idle: 0.3, slips: 1, luck: 3 };
+  const CLEAR = { regret: 0.2, idle: 0.3, slips: 1, luck: 3, push: 2, past: 0.05 };
   /** How far action `a` is from the best action, for the rational minds that the audience believes in (0 = best). */
   function regret(model, s, who, a, b) {
     const L = model.likelihoods(s, who), n = hyps.length;
@@ -316,6 +316,13 @@ function engineFactory(root) {
     return { mid, s: robotStep(mid, turn.ra), b1, b2 };
   }
 
+  /** What the last push means without and with the past, and how likely the believed robot makes it. */
+  function explainPush(model, end) {
+    const f = applyTurn(model, end, FLASH);
+    let top = M.rat[0];
+    for (const i of M.rat) if (f.b2[i] > f.b2[top]) top = i;
+    return { alone: summary(applyTurn(model, rootNode(end.s), FLASH).b2).align, past: summary(f.b2).align, fit: model.policy(end.s, 'robot', hyps[top])[FLASH.ra], moved: cheeseOf(f.s) !== cheeseOf(end.s) };
+  }
   /** All children of a node: cheese action x luck x robot action (45 turns), plus falling tables. */
   function expand(model, node, name, horizon, clear) {
     const obj = objectives[name], end = horizon * 2, out = [];
@@ -336,6 +343,12 @@ function engineFactory(root) {
         const [ax, ay] = cells[cheeseOf(s)], [bx, by] = cells[robotOf(s)];
         const lined = (cheeseOf(f.s) !== cheeseOf(s) ? 10 : 0) - 0.2 * (Math.abs(ay - by) + Math.abs(ax - bx - 1));
         extra = mass(f.b1, M.rat) + mass(f.b2, M.rat) + obj.weight * (obj.goal(f.b1) + obj.goal(f.b2)) + FINALE * obj.goal(f.b2) + lined;
+        if (clear) {
+          // The past must explain the push. So the believed robot must really want to push,
+          // and the earlier moves must fit the same minds.
+          if (cheeseOf(f.s) !== cheeseOf(s)) extra -= CLEAR.push * regret(model, s, 'robot', FLASH.ra, f.b2);
+          for (let k = child; k.turn; k = k.parent) extra -= CLEAR.past * (regret(model, k.parent.s, 'cheese', k.turn.ca, f.b2) + regret(model, k.mid, 'robot', k.turn.ra, f.b2));
+        }
       }
       const style = clear ? clearTurn(model, child) : 0;
       child.sum += style;
@@ -400,13 +413,24 @@ function engineFactory(root) {
       if (valid(s)) return s;
     }
   }
+  const PASSAGE = [cell(1, 2), cell(1, 3), cell(1, 4)]; // between the two goal tiles
+  /** A random scene for a story. Both tiles are on the left, so a push to the right can only help
+      if the table blocks the passage between them. The robot starts left of the cheese, in the same row of rooms. */
+  function dealScene(rand, name, hasTable) {
+    if (name !== 'flashHelp' || !hasTable) return randomState(rand, hasTable && name !== 'arc' && rand() < 0.6);
+    for (;;) {
+      const r = randomState(rand, false), s = pack(cheeseOf(r), robotOf(r), PASSAGE[(rand() * 3) | 0]);
+      const [ax, ay] = cells[cheeseOf(s)], [bx, by] = cells[robotOf(s)];
+      if (valid(s) && bx < ax && Math.sign(ay - 3) * Math.sign(by - 3) > 0) return s;
+    }
+  }
   const argmax = q => q.indexOf(Math.max(...q));
 
   const api = {
     MAZE, W, H, BETA, GAMMA, COST_MOVE, COST_STAY, P_OK, ITERATIONS, DIRS, ACTIONS, STAY, cells, cell, near, N, NO_TABLE, NT, PINK, GREEN, NONE,
     pack, cheeseOf, robotOf, tableOf, valid, cheeseStep, robotStep, RHOS, hyps, robotKey, robotMinds, softmax5,
     makeSlice, solveCheese, solveRobot, createModel, uniform, pr, summary, objectives, FLASH,
-    rootNode, applyTurn, expand, beamLevel, search, pathOf, rng, randomState, argmax,
+    rootNode, applyTurn, explainPush, expand, beamLevel, search, pathOf, rng, randomState, dealScene, argmax,
   };
   root.Engine = api;
   if (typeof module !== 'undefined') module.exports = api;
