@@ -9,7 +9,7 @@ const App = {};
   const ACT = { right: 'right', left: 'left', up: 'away', down: 'closer', stay: 'stay' };
 
   const frame0 = s => ({ s, s0: s, who: null, b: E.uniform(), sum: E.summary(E.uniform()), next: 'cheese' });
-  let frames = [], cur = 0, mode = 'you', stage, speed = 1, luck = 'dice', playing = false, picked = null, showMind = false;
+  let frames = [], cur = 0, mode = 'you', stage, speed = 1, luck = 'dice', playing = false, playRun = 0, picked = null, showMind = false;
   let truth = { ag: E.PINK, bg: E.NONE, rho: 3 }, bayesRun = 0, onScript = null, mission = null, done = new Set(), previews = null;
 
   /* ---- Script: a list of observations ---- */
@@ -118,7 +118,7 @@ const App = {};
     checkMission();
   }
   function undo() { stop(); if (cur > 0) { cur--; frames.length = cur + 1; go(cur); } }
-  function reset(s) { stop(); picked = null; frames = [frame0(s)]; go(0); if (onScript) onScript(); }
+  function reset(s) { stop(); picked = null; frames = [frame0(s)]; go(0); if (onScript) onScript.reset(); }
   function shuffle() { const t = E.tableOf(frames[0].s) !== E.NO_TABLE; mission = null; reset(E.randomState(Math.random, t)); if (mode === 'you') drawDriver(); }
   function toggleTable() {
     const f = frames[0], a = E.cheeseOf(f.s), b = E.robotOf(f.s);
@@ -126,13 +126,14 @@ const App = {};
     const spots = [E.cell(1, 3), E.cell(8, 5), E.cell(3, 1), E.cell(8, 1)].filter(c => c !== a && c !== b);
     reset(E.pack(a, b, spots[0]));
   }
-  function stop() { playing = false; el.play && drawPlay(); }
+  function stop() { playing = false; playRun++; el.play && drawPlay(); }
   async function play(list) {
     if (playing) return stop();
+    const my = ++playRun; // a stopped loop must not continue when a new one starts
     playing = true; drawPlay();
     if (!list && cur >= frames.length - 1 && !(mode === 'planner')) go(0);
     if (cur === 0) await wait(350);
-    while (playing) {
+    while (my === playRun) {
       if (cur >= frames.length - 1) {
         if (mode !== 'planner' || frames.length > 60) break;
         frames.push(plan(frames[cur]));
@@ -140,6 +141,7 @@ const App = {};
       await go(cur + 1, 420 / speed);
       await wait(120 / speed);
     }
+    if (my !== playRun) return;
     playing = false; drawPlay(); if (mode === 'you') drawPad();
   }
 
@@ -276,7 +278,7 @@ const App = {};
     });
     el.time.append(
       h('div.transport', null,
-        el.play = h('button.primary.round', { type: 'button', 'aria-label': 'Play', onclick: () => play() }),
+        el.play = h('button.primary.round', { type: 'button', 'aria-label': 'Play', onclick: () => { if (onScript && frames.length < 2) onScript.play(); else play(); } }),
         h('button.ghost', { type: 'button', 'aria-label': 'One observation back', onclick: () => { stop(); go(cur - 1); } }, icon(ICONS.left)),
         h('button.ghost', { type: 'button', 'aria-label': 'One observation forward', onclick: () => { stop(); if (cur < frames.length - 1) go(cur + 1, 420, true); } }, icon(ICONS.right)),
         el.count = h('span.count'),

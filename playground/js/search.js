@@ -22,7 +22,7 @@
   const LENGTH = { story: 12, flash: 5 };
   App.buildSearch = (driver, K) => {
     const { model, COLORS } = K;
-    let beam, levels, winner, busy = false, run = 0, hover = null, cast = null, anim = 1;
+    let beam, levels, winner, playable = false, busy = false, run = 0, shows = 0, hover = null, cast = null, anim = 1;
     const color = () => COLORS[STORIES[name][1]];
     const el = {};
     const slider = (label, min, max, value, unit, set) => {
@@ -65,7 +65,8 @@
     const say = t => { el.note.textContent = t; };
     function buttons() {
       const end = beam[0].depth >= horizon;
-      el.step.disabled = busy || end; el.run.disabled = busy; el.cast.disabled = busy;
+      el.step.disabled = busy || end; el.run.disabled = busy || !!winner && !playable; el.cast.disabled = busy;
+      el.run.replaceChildren(icon(ICONS.play), !winner ? 'Search this scene' : playable ? 'Play the best script' : 'Nothing to play');
     }
     /** One level in three visible phases: expand, score, prune. */
     async function level(slow) {
@@ -93,20 +94,22 @@
     }
     function finish() {
       winner = beam[0];
+      playable = !E.objectives[name].flash || E.explainPush(model, winner).moved; // if not, the note below the tree says why
       const total = levels.reduce((z, l) => z + l.all.length, 0);
       el.note.replaceChildren(`Finished. The audience model watched ${total.toLocaleString('en')} scripts. A full search needs about 45`, h('sup', null, horizon), ' ≈ 10', h('sup', null, Math.round(horizon * Math.log10(45))), ' scripts.', E.objectives[name].flash ? h('b', null, ' ' + verdict()) : '');
-      el.run.replaceChildren(icon(ICONS.play), 'Play the best script');
-      draw();
+      buttons(); draw();
     }
     async function runAll() {
       if (winner) return show();
       const my = run;
       while (my === run && beam[0].depth < horizon) if (!await level(false)) return;
-      if (my === run) { await wait(500); if (my === run) show(); }
+      const seen = shows;
+      await wait(500);
+      if (my === run && seen === shows) show(); // not again if the user was faster
     }
     async function show() {
-      const my = run, flash = E.objectives[name].flash;
-      if (flash && !E.explainPush(model, winner).moved) return; // the note below the tree says why
+      if (!playable) return;
+      const my = run, id = ++shows, flash = E.objectives[name].flash;
       // The story is over when both characters only stay. Do not play these turns.
       let end = winner;
       const idle = n => n.turn.ca === E.STAY && n.turn.ra === E.STAY;
@@ -114,7 +117,7 @@
       const list = K.framesOf(end, flash ? E.FLASH : null);
       K.load(list); // the tree stays, because only a new scene resets it
       if (!flash) return K.play(true);
-      const on = () => my === run && el.canvas.isConnected;
+      const on = () => my === run && id === shows && el.canvas.isConnected;
       // The glimpse is a scene of its own: the audience has not seen the past yet.
       const now = E.rootNode(winner.s), glimpse = K.framesOf({ s: winner.s, parent: now, turn: E.FLASH, depth: 1 });
       K.load(glimpse);
@@ -237,7 +240,7 @@
     el.canvas.onpointerleave = () => { tip.hide(); if (hover) { hover = null; K.unpeek(); draw(); } };
     new ResizeObserver(draw).observe(el.canvas);
     restart();
-    /** Called when the scene changes. */
-    return () => { el.run.replaceChildren(icon(ICONS.play), 'Search this scene'); restart(); };
+    /** `reset`: the scene changed. `play`: the big play button, when no script is loaded yet. */
+    return { reset: restart, play: () => { if (!busy) runAll(); } };
   };
 })();
